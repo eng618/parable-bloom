@@ -98,9 +98,9 @@ void main() {
 
       final registry = await container.read(modulesRegistryProvider.future);
 
-      // Bundled assets/data/modules.json: 24 modules + level mappings.
+      // Bundled assets/data/modules.json: 72 modules + level mappings.
       expect(registry['modules'], isList);
-      expect((registry['modules'] as List), hasLength(24));
+      expect((registry['modules'] as List), hasLength(72));
       expect(registry['level_mappings'], isMap);
     });
 
@@ -149,8 +149,8 @@ void main() {
       );
 
       final registry = await container.read(modulesRegistryProvider.future);
-      // Bundled assets/data/modules.json: 24 modules + level mappings.
-      expect((registry['modules'] as List), hasLength(24));
+      // Bundled assets/data/modules.json: 72 modules + level mappings.
+      expect((registry['modules'] as List), hasLength(72));
       expect(box.get('cached_modules_registry'), isNull);
     });
 
@@ -198,7 +198,7 @@ void main() {
       addTearDown(container.dispose);
 
       final registry = await container.read(modulesRegistryProvider.future);
-      expect((registry['modules'] as List), hasLength(24));
+      expect((registry['modules'] as List), hasLength(72));
       expect(
         container.read(hiveBoxProvider).get('cached_modules_registry'),
         isNull,

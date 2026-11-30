@@ -53,7 +53,7 @@ type Result struct {
 }
 
 // MaxModuleID bounds module IDs to two digits, matching the generic logical
-// ID scheme lvl_mNN_MM in common.LogicalLevelID (24 modules = 504 levels).
+// ID scheme lvl_mNN_MM in common.LogicalLevelID (72 modules = 1512 levels).
 const MaxModuleID = 99
 
 // ModuleBatch represents a complete batch of levels for a module.
