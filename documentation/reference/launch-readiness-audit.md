@@ -38,7 +38,7 @@ graph LR
 
 ### 2. Puzzle Solvability & Level Matrix
 
-- [x] **Level Solvability**: Go `level-builder` validator is canonical — Dart `test/level_validation_test.dart:8-22` is structural smoke only and never calls `solve()`/`isSolvable()` (`:292-298`). Gate on `task levels:validate` + `task levels:tutorials:validate` (CI `ci.yml:117-120`), not Flutter tests alone. Corpus audited: **504 `assets/levels/level_*.json`** + 5 lessons (doc previously said 105 — stale 5×21 claim).
+- [x] **Level Solvability**: Go `level-builder` validator is canonical — Dart `test/level_validation_test.dart:8-22` is structural smoke only and never calls `solve()`/`isSolvable()` (`:292-298`). Gate on `task levels:validate` + `task levels:tutorials:validate` (CI `ci.yml:117-120`), not Flutter tests alone. Corpus audited: **1512 `assets/levels/level_*.json`** (modules 1–72) + 5 lessons.
 - [x] **Lesson System**: All 5 progressive lessons (`lesson_1.json` to `lesson_5.json`) load and validate against structural rules.
 - [x] **Occupancy & Connectivity**: 100% playable coverage (vine cells + masked cells) with valid head-to-tail path continuity; Go validator gates solvable + coverage + quality.
 - [ ] **Known solver caveats (P1/P2, latent)**: solver ignores `mask` by design (mask is visuals-only per level spec); `>24`-vine heuristic (`level_solver_service.dart:203-357`) can false-negative — corpus max ~12 vines so not blocking. `grid_size` `[rows, cols]` ↔ Dart `width/height` mapping (`level_data.dart:197-198`) is self-consistent; confirm against Go orientation before any refactor.
@@ -88,7 +88,7 @@ graph LR
 | Step                   | Command                           | Expected Result                             |
 | :--------------------- | :-------------------------------- | :------------------------------------------ |
 | **Monorepo Health**    | `task validate`                   | Exit code 0, all Nx targets green           |
-| **Level Solvability**  | `task levels:validate`            | Exit code 0, full 504-level corpus solvable |
+| **Level Solvability**  | `task levels:validate`            | Exit code 0, full 1512-level corpus solvable |
 | **Level Tutorials**    | `task levels:tutorials:validate`  | Exit code 0, 5/5 lessons valid              |
 | **Static Analysis**    | `task flutter:analyze`            | Exit code 0, "No issues found!"             |
 | **Flutter Test Suite** | `task flutter:test`               | Exit code 0, all unit/widget tests passing  |
