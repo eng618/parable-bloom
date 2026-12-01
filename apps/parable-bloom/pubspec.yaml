@@ -77,7 +77,7 @@ dev_dependencies:
   firebase_auth_mocks: ^0.16.0
   yaml: ^3.1.2 # Required for version bump script
   flutter_launcher_icons: ^0.14.1
-  sentry_dart_plugin: ^3.4.0
+  sentry_dart_plugin: ^3.6.0
   integration_test:
     sdk: flutter
 
