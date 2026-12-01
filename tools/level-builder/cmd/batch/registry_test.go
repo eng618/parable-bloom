@@ -97,8 +97,9 @@ func TestLiveRegistryRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("load real modules.json: %v", err)
 	}
-	if len(reg.Modules) != 24 {
-		t.Fatalf("expected 24 modules, got %d", len(reg.Modules))
+	const wantModules = 72 // modules 1-24 authored + 25-72 cloud stubs
+	if len(reg.Modules) != wantModules {
+		t.Fatalf("expected %d modules, got %d", wantModules, len(reg.Modules))
 	}
 	total := 0
 	for _, m := range reg.Modules {
@@ -108,12 +109,14 @@ func TestLiveRegistryRoundTrip(t *testing.T) {
 		if m.ChallengeLevel == "" {
 			t.Errorf("module %d missing challenge level", m.ID)
 		}
-		if len(m.Scriptures) == 0 {
+		// Modules 1-24 ship authored scriptures; 25+ are generation stubs
+		// awaiting Phase-2 content and may have an empty scriptures list.
+		if m.ID <= 24 && len(m.Scriptures) == 0 {
 			t.Errorf("module %d lost scriptures in load", m.ID)
 		}
 		total += len(m.Levels)
 	}
-	if total != 480 {
-		t.Errorf("expected 480 regular levels, got %d", total)
+	if want := wantModules * 20; total != want {
+		t.Errorf("expected %d regular levels, got %d", want, total)
 	}
 }

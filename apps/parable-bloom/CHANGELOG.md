@@ -26,6 +26,7 @@
 
 ### 🚀 Features
 
+- **levels:** add modules 25–72 (physical levels 505–1512, 1008 puzzles) for the next cloud OTA pack; registry stubs await authored parable/scripture copy
 - **auth:** improve keyboard navigation for sign-in fields ([f56d4d6](https://github.com/eng618/parable-bloom/commit/f56d4d6))
 - **grid:** enhance grid dot throbbing behavior during vine clears ([c0acf6c](https://github.com/eng618/parable-bloom/commit/c0acf6c))
 
