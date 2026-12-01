@@ -40,7 +40,7 @@ dependencies:
   # Session is configured before SoLoud.init. SoLoud is left unmanaged on
   # Android so this usage (game) is the one that sticks.
   audio_session: ^0.2.2
-  riverpod: ^3.0.3
+  riverpod: ^3.5.0
   flutter_riverpod: ^3.0.3
   firebase_core: ^5.1.0
   firebase_auth: ^7.0.1
