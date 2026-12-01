@@ -42,7 +42,7 @@ dependencies:
   audio_session: ^0.2.2
   riverpod: ^3.0.3
   flutter_riverpod: ^3.0.3
-  firebase_core: ^5.1.0
+  firebase_core: ^5.2.0
   firebase_auth: ^7.0.1
   cloud_firestore: ^7.1.0
   firebase_analytics: ^13.0.1
