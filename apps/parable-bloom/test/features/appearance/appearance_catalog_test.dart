@@ -271,7 +271,7 @@ void main() {
 
     test('the texture flag does not change the skin the board draws', () async {
       box.store['vineStyle'] = 'classic';
-      final container = _container(box);
+      final container = _container(box, now: DateTime(2026, 11, 30));
       addTearDown(container.dispose);
 
       expect(container.read(renderedVineSkinProvider).id, 'trellis');
