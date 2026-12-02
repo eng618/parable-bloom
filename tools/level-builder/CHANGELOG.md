@@ -1,3 +1,23 @@
+## 1.13.0 (2026-12-01)
+
+### 🚀 Features
+
+- **appearance:** refine vine skin rendering and enhance seasonal packs ([1c53456](https://github.com/eng618/parable-bloom/commit/1c53456))
+- **appearance:** enhance vine skins and seasonal packs ([8579dd5](https://github.com/eng618/parable-bloom/commit/8579dd5))
+- **vine:** enhance vine rendering and appearance ([10450b8](https://github.com/eng618/parable-bloom/commit/10450b8))
+- **auth:** enhance sign-in form submission and keyboard navigation ([5eab19e](https://github.com/eng618/parable-bloom/commit/5eab19e))
+- **appearance:** add Christmas appearance pack and seasonal assets ([97e0c34](https://github.com/eng618/parable-bloom/commit/97e0c34))
+- **appearance:** implement textured vine skins and enhance appearance controls ([bdc7818](https://github.com/eng618/parable-bloom/commit/bdc7818))
+- **appearance:** introduce seasonal appearance packs and themed assets ([798e77d](https://github.com/eng618/parable-bloom/commit/798e77d))
+
+### 🏡 Chore
+
+- **vscode:** add oxc.enable.oxfmt setting to VSCode configuration ([350adee](https://github.com/eng618/parable-bloom/commit/350adee))
+
+### ❤️ Thank You
+
+- Eric N. Garcia @eng618
+
 ## 1.12.0 (2026-11-24)
 
 ### 🚀 Features

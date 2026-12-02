@@ -5,26 +5,82 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    groups:
+      # Minor + patch Actions are bundled into one PR each month.
+      github-actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      # Major Actions each get their own PR for separate review.
+      github-actions-major:
+        patterns:
+          - "*"
+        update-types:
+          - "major"
 
   # Enable version updates for go
   - package-ecosystem: gomod
     directory: "/tools/level-builder"
     schedule:
       interval: "monthly"
+    groups:
+      # Minor + patch Go modules are bundled into one PR each month.
+      go-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      # Major Go modules each get their own PR for separate review.
+      go-major:
+        patterns:
+          - "*"
+        update-types:
+          - "major"
 
   # Enable version updates for Bun (Root, Apps, and Tools)
   - package-ecosystem: "bun"
     directory: "/"
     schedule:
       interval: "monthly"
+    groups:
+      # Minor + patch root Bun deps are bundled into one PR each month.
+      bun-root-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      # Major root Bun deps each get their own PR for separate review.
+      bun-root-major:
+        patterns:
+          - "*"
+        update-types:
+          - "major"
 
   - package-ecosystem: "bun"
     directory: "apps/parable-bloom-site"
     schedule:
       interval: "monthly"
+    groups:
+      # Minor + patch site Bun deps are bundled into one PR each month.
+      bun-site-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      # Major site Bun deps each get their own PR for separate review.
+      bun-site-major:
+        patterns:
+          - "*"
+        update-types:
+          - "major"
 
   - package-ecosystem: "bun"
-    directory: "/apps/parable-bloom"
+    directory: "apps/parable-bloom"
     schedule:
       interval: "monthly"
 
@@ -38,3 +94,17 @@ updates:
     directory: "/apps/parable-bloom"
     schedule:
       interval: "monthly"
+    groups:
+      # Minor + patch pub deps are bundled into one PR each month.
+      pub-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      # Major pub deps each get their own PR for separate review.
+      pub-major:
+        patterns:
+          - "*"
+        update-types:
+          - "major"
