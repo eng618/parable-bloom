@@ -1,3 +1,21 @@
+## 0.5.33 (2026-12-08)
+
+### 🚀 Features
+
+- configure dependabot update groups for minor, patch, and major versions ([d958bc7](https://github.com/eng618/parable-bloom/commit/d958bc7))
+
+### 🏡 Chore
+
+- **deps:** bump the bun-root-minor-patch group with 4 updates ([#183](https://github.com/eng618/parable-bloom/pull/183))
+- **deps:** bump actions/setup-java from 6.1.0 to 6.3.0 ([#167](https://github.com/eng618/parable-bloom/pull/167))
+- update dependencies and tool configurations ([fae50b2](https://github.com/eng618/parable-bloom/commit/fae50b2))
+- update tool versions and flutter dependencies ([c2a8097](https://github.com/eng618/parable-bloom/commit/c2a8097))
+
+### ❤️ Thank You
+
+- Eric Garcia @eng618
+- Eric N. Garcia @eng618
+
 ## 0.5.32 (2026-12-01)
 
 ### 🚀 Features
