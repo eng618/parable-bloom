@@ -1,3 +1,7 @@
+## 0.5.34 (2026-12-12)
+
+This was a version bump only for parable-bloom-site to align it with other projects, there were no code changes.
+
 ## 0.5.33 (2026-12-08)
 
 ### 🚀 Features

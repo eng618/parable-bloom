@@ -1,3 +1,7 @@
+## 1.14.1 (2026-12-12)
+
+This was a version bump only for level-builder to align it with other projects, there were no code changes.
+
 ## 1.14.0 (2026-12-08)
 
 ### 🚀 Features

@@ -1,3 +1,13 @@
+## 1.14.1 (2026-12-12)
+
+### 🚀 Features
+
+- add retry logic with exponential backoff for transient auth errors ([446c239](https://github.com/eng618/parable-bloom/commit/446c239))
+
+### ❤️ Thank You
+
+- Eric N. Garcia @eng618
+
 ## 1.14.0 (2026-12-08)
 
 ### 🚀 Features
