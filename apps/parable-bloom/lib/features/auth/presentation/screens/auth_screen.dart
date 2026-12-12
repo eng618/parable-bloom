@@ -131,6 +131,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             case 'invalid-email':
               _errorMessage = 'The email address is invalid.';
               break;
+            case 'network-request-failed':
+            case 'unknown':
+              _errorMessage =
+                  'Unable to connect to the authentication service. Please check your internet connection and try again.';
+              break;
             case 'weak-password':
               _errorMessage = 'The password provided is too weak.';
               break;

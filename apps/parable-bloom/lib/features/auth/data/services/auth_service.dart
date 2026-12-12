@@ -71,21 +71,84 @@ class AuthService {
     }
   }
 
+  static const int _authMaxRetries = 3;
+  static const Duration _authBaseRetryDelay = Duration(milliseconds: 300);
+
+  /// Returns true when the [FirebaseAuthException] is a transient error that
+  /// may succeed on retry (e.g. a network blip or internal Firebase hiccup).
+  static bool _isTransientAuthError(FirebaseAuthException e) {
+    switch (e.code) {
+      case 'network-request-failed':
+      case 'unknown':
+      case 'internal-error':
+      case 'too-many-requests':
+      case 'app-not-authorized':
+        return true;
+      default:
+        return false;
+    }
+  }
+
   /// Sign in with email and password.
+  ///
+  /// Retries transient Firebase Auth errors (network blips, internal server
+  /// errors, rate limiting) with exponential backoff before surfacing them to
+  /// the caller. Permanent errors (bad credentials, invalid email, etc.) are
+  /// rethrown immediately.
   Future<UserCredential> signInWithEmailAndPassword(
     String email,
     String password,
   ) async {
-    try {
-      return await _firebaseAuth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-    } catch (e, stack) {
-      LoggerService.error('Error signing in',
-          error: e, stackTrace: stack, tag: 'AuthService');
-      rethrow;
+    for (int attempt = 1; attempt <= _authMaxRetries; attempt++) {
+      try {
+        final credential = await _firebaseAuth.signInWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
+        if (attempt > 1) {
+          LoggerService.info('Sign in recovered after retry',
+              tag: 'AuthService',
+              metadata: {
+                'attempts_used': attempt,
+                'max_retries': _authMaxRetries,
+              });
+        }
+        return credential;
+      } on FirebaseAuthException catch (e, stack) {
+        final isRetryable = _isTransientAuthError(e);
+        final isLastAttempt = attempt == _authMaxRetries;
+
+        if (!isRetryable) {
+          LoggerService.error('Error signing in (non-retryable)',
+              error: e, stackTrace: stack, tag: 'AuthService');
+          rethrow;
+        }
+
+        if (isLastAttempt) {
+          LoggerService.error('Error signing in (retries exhausted)',
+              error: e, stackTrace: stack, tag: 'AuthService');
+          rethrow;
+        }
+
+        final backoff = Duration(
+          milliseconds:
+              _authBaseRetryDelay.inMilliseconds * (1 << (attempt - 1)),
+        );
+        LoggerService.warn('Error signing in, retrying',
+            error: e,
+            stackTrace: stack,
+            tag: 'AuthService',
+            metadata: {
+              'attempt': attempt,
+              'max_retries': _authMaxRetries,
+              'backoff_ms': backoff.inMilliseconds,
+            });
+        await Future<void>.delayed(backoff);
+      }
     }
+    // Unreachable: either we return on success or rethrow on the last attempt.
+    throw StateError(
+        'signInWithEmailAndPassword exited retry loop unexpectedly');
   }
 
   /// Delete the user account.
