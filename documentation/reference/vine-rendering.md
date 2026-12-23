@@ -4,7 +4,7 @@ Reference for how binds (vines) are rendered and animated. The rail renderer
 replaces the legacy per-frame Path painter; both remain reachable through the
 `vineRenderModeProvider` flag (`rail` | `legacy`) for A/B regression.
 
-Updated 2026-12-23 for the illustrated vine finishes.
+Updated 2026-12-23 for illustrated withered vines.
 
 ## Why a redesign
 
@@ -108,7 +108,7 @@ the foliage. Each arrow rotates around the head using the original triangle
 dimensions. Decorative pixels have no effect on hit testing or the solver.
 
 When art fails to load, the layer falls back to colored strokes, vector stamps
-and the outlined arrow. A failed move uses the brown vector treatment.
+and the outlined arrow.
 Flat keeps its stroke design. Christmas Evergreen alternates pine sprigs and holly. Ethereal uses a teal winding stem with fewer moonflowers on crowded boards. See
 [Appearance packs](appearance-packs.md) for season selection.
 
@@ -184,9 +184,17 @@ A blocked clear attempt is a stateful swap, driven by solver truth:
   `rawDistance.abs()`), then returns home. `justReachedBlocker` fires
   `markVineAttempted`, which flips `hasBeenAttempted` + `isWithered` in
   `VineStatesNotifier` (and decrements grace).
-- After a failed clear the renderer switches all parts of that vine to
-  `VineMetrics.witheredColor`, including vector leaves. A finish change invalidates
-  the idle geometry.
+- The layer passes `hasBeenAttempted` to `VineRailRenderer.draw` independently
+  of the finish. An untouched blocked vine retains its normal appearance.
+  An attempted vine stays withered even if another move frees its path.
+- The five illustrated finishes reuse the same geometry, textures and batches.
+  Separate paints map the shaft to weathered bark, foliage to dried ochre and
+  the arrow to copper. The filters preserve alpha. A straw-colored winding
+  stem stands out against the muted grain. Healthy draws keep their own paints.
+- Flat retains its solid brown stroke and outlined arrow. If artwork fails to
+  load, the vector fallback uses contrasting brown and straw tones.
+- `test/trellis_leaves_test.dart` draws healthy, withered and healthy copies
+  of each finish to verify detail, opacity and isolation between draws.
 
 ### Foliage
 

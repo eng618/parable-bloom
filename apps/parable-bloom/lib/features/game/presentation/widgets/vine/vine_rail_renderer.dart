@@ -27,6 +27,81 @@ class GardenArt {
               filterQuality: FilterQuality.low);
 
   final Paint grain;
+
+  // Remap luminance to faded bark and burnished copper. Preserve alpha on
+  // the mesh feather, transparent sprite edges and engraved arrow details.
+  late final Paint dryGrain = Paint()
+    ..shader = grain.shader
+    ..colorFilter = const ColorFilter.matrix([
+      0.17,
+      0.55,
+      0.06,
+      0,
+      32,
+      0.15,
+      0.48,
+      0.05,
+      0,
+      24,
+      0.13,
+      0.41,
+      0.04,
+      0,
+      21,
+      0,
+      0,
+      0,
+      1,
+      0,
+    ]);
+  final _dryHead = Paint()
+    ..filterQuality = FilterQuality.low
+    ..colorFilter = const ColorFilter.matrix([
+      0.19,
+      0.59,
+      0.06,
+      0,
+      7,
+      0.12,
+      0.37,
+      0.04,
+      0,
+      3,
+      0.06,
+      0.19,
+      0.02,
+      0,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0,
+    ]);
+  final dryLeaves = Paint()
+    ..filterQuality = FilterQuality.low
+    ..colorFilter = const ColorFilter.matrix([
+      0.24,
+      0.74,
+      0.08,
+      0,
+      46,
+      0.17,
+      0.55,
+      0.06,
+      0,
+      25,
+      0.09,
+      0.31,
+      0.03,
+      0,
+      10,
+      0,
+      0,
+      0,
+      1,
+      0,
+    ]);
   final ui.Image heads;
   final ui.Image foliage;
   final ui.Image leaves;
@@ -43,7 +118,8 @@ class GardenArt {
 
   /// Match the original triangle's tip, base and width in every direction.
   void drawHead(Canvas canvas, GardenFinish finish, Offset head,
-      String direction, double alpha) {
+      String direction, double alpha,
+      {required bool withered}) {
     const length = VineMetrics.tubeWidth * VineMetrics.arrowLengthScale;
     const half = VineMetrics.tubeWidth * VineMetrics.arrowHalfWidthScale;
     final collar = finish == GardenFinish.watercolor ? 0.0 : 2.0;
@@ -55,13 +131,14 @@ class GardenArt {
       "down" => math.pi / 2,
       _ => 0.0,
     });
-    _paint.color = const Color(0xFFFFFFFF).withValues(alpha: alpha);
+    final paint = withered ? _dryHead : _paint;
+    paint.color = const Color(0xFFFFFFFF).withValues(alpha: alpha);
     canvas.drawImageRect(
         heads,
         _heads[finish.index],
         Rect.fromLTRB(
             -length * 0.3 - collar, -half - 1, length * 0.7 + 1, half + 1),
-        _paint);
+        paint);
     canvas.restore();
   }
 }
@@ -76,6 +153,7 @@ class VineRailRenderer {
     required Canvas canvas,
     required VineRailDraw rail,
     GardenArt? art,
+    bool withered = false,
     required Color coreColor,
     required Color arrowColor,
     Color? railColor,
@@ -84,6 +162,15 @@ class VineRailRenderer {
     Color ornamentDetailColor = const Color(0x00000000),
   }) {
     final finish = rail.finish;
+    if (withered) {
+      const brown = VineMetrics.witheredColor;
+      coreColor = brown;
+      arrowColor = brown;
+      if (railColor != null) railColor = const Color(0xFF44302B);
+      if (windColor != null) windColor = const Color(0xFFD1A46D);
+      ornamentColor = const Color(0xFFB87E40);
+      ornamentDetailColor = const Color(0xFF543321);
+    }
     final track = rail.track;
     final headArc = rail.headArc;
     final windowLength = track.windowLength;
@@ -113,7 +200,8 @@ class VineRailRenderer {
     }
 
     if (art != null && finish != null && rail.strip != null) {
-      canvas.drawVertices(rail.strip!, BlendMode.modulate, art.grain);
+      canvas.drawVertices(
+          rail.strip!, BlendMode.modulate, withered ? art.dryGrain : art.grain);
     }
     final wind = rail.windPath;
     if (windColor != null && wind != null) {
@@ -121,9 +209,11 @@ class VineRailRenderer {
         _stroke(
             canvas,
             wind,
-            (finish == GardenFinish.pearl
-                    ? const Color(0xFF103D53)
-                    : const Color(0xFF283414))
+            (withered
+                    ? const Color(0xFF493022)
+                    : finish == GardenFinish.pearl
+                        ? const Color(0xFF103D53)
+                        : const Color(0xFF283414))
                 .withValues(alpha: alpha),
             2.9);
       }
@@ -137,7 +227,8 @@ class VineRailRenderer {
 
     if (art != null && finish != null) {
       final sprites = finish == GardenFinish.walnut ? art.leaves : art.foliage;
-      rail.leafBatch?.draw(canvas, sprites, alpha);
+      rail.leafBatch?.draw(canvas, sprites, alpha,
+          spritePaint: withered ? art.dryLeaves : null);
     }
     _fill(canvas, rail.ornamentFill, ornamentColor, alpha);
     _fill(canvas, rail.ornamentDetail, ornamentDetailColor, alpha);
@@ -145,7 +236,8 @@ class VineRailRenderer {
     track.sampleAt(headArc, _sample);
     if (art != null && finish != null) {
       art.drawHead(canvas, finish, Offset(_sample[0], _sample[1]),
-          track.headDirection, alpha);
+          track.headDirection, alpha,
+          withered: withered);
       return;
     }
     _drawArrow(

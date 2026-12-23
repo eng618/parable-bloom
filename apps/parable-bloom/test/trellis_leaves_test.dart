@@ -130,12 +130,14 @@ void main() {
           stride: 2,
           uvPhase: 4);
 
-  void draw(Canvas canvas, VineSkin skin, VineRailDraw rail) {
+  void draw(Canvas canvas, VineSkin skin, VineRailDraw rail,
+      {bool withered = false}) {
     final paints = VineOrnamentPaints.forKind(skin.foliage);
     VineRailRenderer.draw(
         canvas: canvas,
         rail: rail,
         art: art,
+        withered: withered,
         coreColor: skin.core!,
         arrowColor: skin.arrow!,
         railColor: skin.rail,
@@ -181,54 +183,104 @@ void main() {
     picture.dispose();
   });
 
-  if (Platform.environment["EXPORT_VINE_PREVIEW"] == "true") {
-    for (final light in ["day", "night"]) {
-      test("export a level one comparison in $light lighting", () async {
-        final background = await load("assets/art/bg_${light}_new.png");
-        final level = LevelData.fromJson(jsonDecode(
-            await rootBundle.loadString("assets/levels/level_1.json")));
+  test(
+      "withered vines retain the illustrated rail and never tint the next draw",
+      () async {
+    const width = 390;
+    const height = 136;
+    // Render at identical coordinates to avoid subpixel rounding differences
+    // when comparing two healthy draws on opposite sides of a dry draw.
+    for (final skin in skins) {
+      final rail = prepare(skin);
+      final frames = <ByteData>[];
+      for (final dry in [false, true, false]) {
         final recorder = PictureRecorder();
-        final canvas = Canvas(recorder)..scale(1.5);
-        final preview = skins.where((skin) =>
-            skin.finish == GardenFinish.pearl ||
-            skin.finish == GardenFinish.cedar);
-        for (final skin in preview) {
-          canvas.drawImageRect(
-              background,
-              Rect.fromLTWH(0, 0, background.width.toDouble(),
-                  background.height.toDouble()),
-              const Rect.fromLTWH(0, 0, 416, 624),
-              Paint()..filterQuality = FilterQuality.low);
-          canvas.save();
-          canvas.translate(14, 55);
-          for (final vine in level.vines) {
-            final rail = geometry.prepare(
-                track: VineTrack.build(
-                    orderedPath: vine.orderedPath,
-                    headDirection: vine.headDirection,
-                    gridWidth: level.gridWidth,
-                    gridHeight: level.gridHeight,
-                    extensionArc: 0),
-                headArc: 0,
-                moving: false,
-                finish: skin.finish,
-                foliage: skin.foliage,
-                stride: VineMetrics.foliageStride(
-                    isAnimating: false, vineCount: level.vines.length),
-                uvPhase: VineComponent(vineData: vine, cellSize: 52).uvPhase);
-            draw(canvas, skin, rail);
-          }
-          canvas.restore();
-          canvas.translate(416, 0);
-        }
+        draw(Canvas(recorder), skin, rail, withered: dry);
         final picture = recorder.endRecording();
-        final frame = await picture.toImage(624 * preview.length, 936);
-        final bytes = (await frame.toByteData(format: ImageByteFormat.png))!;
-        await File("/tmp/parable-season-$light.png")
-            .writeAsBytes(Uint8List.sublistView(bytes));
+        final frame = await picture.toImage(width, height);
+        frames.add((await frame.toByteData())!);
         frame.dispose();
         picture.dispose();
-      });
+      }
+      expect(prepare(skin), same(rail));
+      int pixel(int index, int x, int y) =>
+          frames[index].getUint32((y * width + x) * 4);
+      // Sample the shaft, first foliage stamp and the engraved arrow face.
+      for (final (left, right, top, bottom) in [
+        (38, 88, 20, 32),
+        (268, 289, 100, 120),
+        (356, 370, 104, 116)
+      ]) {
+        final dryColors = <int>{};
+        var changed = 0;
+        for (var x = left; x < right; x++) {
+          for (var y = top; y < bottom; y++) {
+            final healthy = pixel(0, x, y);
+            final dry = pixel(1, x, y);
+            expect(pixel(2, x, y), healthy);
+            expect(dry & 255, healthy & 255);
+            if (dry != healthy) changed++;
+            if ((dry & 255) == 255) dryColors.add(dry);
+          }
+        }
+        expect(changed, greaterThan(30), reason: skin.label);
+        expect(dryColors.length, greaterThan(6), reason: skin.label);
+      }
+    }
+  });
+
+  if (Platform.environment["EXPORT_VINE_PREVIEW"] == "true") {
+    for (final attempted in [false, true]) {
+      for (final light in ["day", "night"]) {
+        final scene = attempted ? "withered" : "season";
+        test("export a $scene comparison in $light lighting", () async {
+          final background = await load("assets/art/bg_${light}_new.png");
+          final level = LevelData.fromJson(jsonDecode(
+              await rootBundle.loadString("assets/levels/level_1.json")));
+          final recorder = PictureRecorder();
+          final canvas = Canvas(recorder)..scale(1.5);
+          final preview = skins.where((skin) =>
+              skin.finish == GardenFinish.pearl ||
+              skin.finish == GardenFinish.cedar);
+          for (final skin in preview) {
+            canvas.drawImageRect(
+                background,
+                Rect.fromLTWH(0, 0, background.width.toDouble(),
+                    background.height.toDouble()),
+                const Rect.fromLTWH(0, 0, 416, 624),
+                Paint()..filterQuality = FilterQuality.low);
+            canvas.save();
+            canvas.translate(14, 55);
+            for (final vine in level.vines) {
+              final rail = geometry.prepare(
+                  track: VineTrack.build(
+                      orderedPath: vine.orderedPath,
+                      headDirection: vine.headDirection,
+                      gridWidth: level.gridWidth,
+                      gridHeight: level.gridHeight,
+                      extensionArc: 0),
+                  headArc: 0,
+                  moving: false,
+                  finish: skin.finish,
+                  foliage: skin.foliage,
+                  stride: VineMetrics.foliageStride(
+                      isAnimating: false, vineCount: level.vines.length),
+                  uvPhase: VineComponent(vineData: vine, cellSize: 52).uvPhase);
+              draw(canvas, skin, rail,
+                  withered: attempted && vine.id == "vine_12");
+            }
+            canvas.restore();
+            canvas.translate(416, 0);
+          }
+          final picture = recorder.endRecording();
+          final frame = await picture.toImage(624 * preview.length, 936);
+          final bytes = (await frame.toByteData(format: ImageByteFormat.png))!;
+          await File("/tmp/parable-$scene-$light.png")
+              .writeAsBytes(Uint8List.sublistView(bytes));
+          frame.dispose();
+          picture.dispose();
+        });
+      }
     }
   }
   test("compare moving Garden geometry and canvas recording", () {

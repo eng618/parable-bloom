@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Vine skins draw on the flat stroke. On a wood skin the rail and core are the trellis and the arrow is the finial. A thin vine winds around that shaft, and the foliage sits on the wind: small leaves, cherry-blossom petals, or evergreen needles. Ethereal keeps a mist shaft and moves its discs onto the same wind. Flat arrows are a lighter shade of the vine color. The old center-slice texture wrap is not what the board draws.
+- After a blocked move, illustrated vines keep their grain, foliage and engraved arrows. Faded bark, dried leaves and copper arrowheads mark the previous attempt.
 - The Christmas light cross no longer has a transparent rectangle under the bow. The oak behind the holly and ribbon is solid, so the sprig does not show the page through the joint.
 - Weekly releases run from `.github/workflows/release.yml`. Monday 15:00 UTC, or a manual run, versions the game, the site, and the level builder together when commits have landed since the latest `v*` tag. One conventional-commit specifier is applied to all three, `pubspec.yaml` is synced, and the release tags are pushed. A week with nothing new finishes successfully and does not release.
 - Grid dots follow the light and dark theme. Light mode uses an ink speck that stays visible on the cream garden. Dark mode keeps the beige speck. When a vine clears, each dot throbs as the tail uncovers it, along the whole trail the tail travels, including cells the vine never sat on. A later vine can throb a settled dot again. A blocked vine does not.

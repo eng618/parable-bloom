@@ -133,26 +133,11 @@ class VineLayerComponent extends PositionComponent
         comp.ensureRailTrack();
         final isAnimating = comp.slide.isAnimating;
 
-        // Stroke skins. A failed clear paints the rail, core, ornaments,
-        // and arrow in one brown. Otherwise the core is the skin color or
-        // the vine's calm color, and a null arrow is a lighter shade of
-        // that core.
-        final brown = VineMetrics.witheredColor;
-        final coreColor = isAttempted ? brown : (skin.core ?? calmColor);
-        final railColor =
-            skin.rail == null ? null : (isAttempted ? brown : skin.rail);
-        final arrowColor = isAttempted
-            ? brown
-            : (skin.arrow ?? VineMetrics.contrastArrow(coreColor));
-        final windColor = !skin.winds
-            ? null
-            : (isAttempted ? brown : (skin.vine ?? calmColor));
+        final coreColor = skin.core ?? calmColor;
         final ornamentPaints = VineOrnamentPaints.forKind(skin.foliage);
-        final ornamentColor = isAttempted ? brown : ornamentPaints.fill;
-        final ornamentDetailColor = isAttempted ? brown : ornamentPaints.detail;
 
         final rail = comp.prepareRailDraw(
-          finish: isAttempted || _art == null ? null : skin.finish,
+          finish: _art == null ? null : skin.finish,
           foliageKind: skin.flat ? VineFoliage.none : skin.foliage,
           foliageStride: isAnimating ? animatingFoliageStride : foliageStride,
         );
@@ -162,11 +147,12 @@ class VineLayerComponent extends PositionComponent
           rail: rail,
           art: _art,
           coreColor: coreColor,
-          arrowColor: arrowColor,
-          railColor: railColor,
-          windColor: windColor,
-          ornamentColor: ornamentColor,
-          ornamentDetailColor: ornamentDetailColor,
+          withered: isAttempted,
+          arrowColor: skin.arrow ?? VineMetrics.contrastArrow(coreColor),
+          railColor: skin.rail,
+          windColor: skin.winds ? (skin.vine ?? calmColor) : null,
+          ornamentColor: ornamentPaints.fill,
+          ornamentDetailColor: ornamentPaints.detail,
         );
         comp.bloom.draw(
           canvas: canvas,

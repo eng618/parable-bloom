@@ -52,9 +52,10 @@ class TrellisLeaves {
   }
 
   /// Submit all leaves together, matching the rail's exit opacity.
-  void draw(Canvas canvas, Image image, double alpha) {
+  void draw(Canvas canvas, Image image, double alpha, {Paint? spritePaint}) {
     if (_transforms.isEmpty) return;
-    _paint.color = const Color(0xFFFFFFFF).withValues(alpha: alpha);
-    canvas.drawRawAtlas(image, _transforms, _sources, null, null, null, _paint);
+    final paint = spritePaint ?? _paint;
+    paint.color = const Color(0xFFFFFFFF).withValues(alpha: alpha);
+    canvas.drawRawAtlas(image, _transforms, _sources, null, null, null, paint);
   }
 }

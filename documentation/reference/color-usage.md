@@ -104,7 +104,7 @@ final tapEffect = extension.tapEffect;
 
 ## Blocked Vine Colors (Reserved)
 
-To make blocked/failed vines visually unambiguous across themes, the app reserves the **attempted/failed** color in `AppTheme` and exposes it to renderers via `GardenGame`:
+The legacy painter uses attempted colors from `AppTheme` via `GardenGame`. The default rail renderer uses the [withered palette](vine-rendering.md#withered-state-failed-clear-attempts).
 
 - `AppTheme.vineAttemptedLight` — reserved attempted/error color for **light** theme (soft slate)
 - `AppTheme.vineAttemptedDark` — reserved attempted/error color for **dark** theme (soft cream mist)
@@ -136,7 +136,15 @@ When a level or tutorial lesson is completed, the app displays a parchment level
 
 ---
 
-## Premium/Stylized Themes Color Behavior
+## Illustrated vine colors (2026-12-23)
+
+The rail renderer keeps the skin artwork after a failed clear. Shared color
+filters preserve the texture shading and transparent edges. The arrow changes
+from ivory to copper, the shaft loses saturation and the stem turns straw
+gold. The same palette applies in both lighting modes. Flat keeps its solid
+brown attempted color.
+
+## Legacy painter color behavior
 
 For premium themes (Classic, Cherry Blossom, Ethereal) that map custom watercolor or bioluminescent textures onto vector paths:
 

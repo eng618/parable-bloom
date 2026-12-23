@@ -77,3 +77,11 @@ holly berries. A cranberry star and gold bevel distinguish the cream arrow.
 The Christmas pack keeps its existing `trellis` ID and `needles` fallback.
 The Garden pack uses `leaves` with the same ID, so switching seasons preserves
 the player's choice in each pack.
+
+## Blocked attempt
+
+The [day](withered-day.png) and [night](withered-night.png) previews show
+level one's `vine_12` after a blocked attempt. Look for the upward copper
+arrow near the center of each board. The preview sets the render flag
+directly and leaves the other vines in place. The export command above
+also writes `/tmp/parable-withered-day.png` and `/tmp/parable-withered-night.png`.
