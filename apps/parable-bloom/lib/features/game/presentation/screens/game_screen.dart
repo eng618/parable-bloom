@@ -459,7 +459,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       try {
         modules = await container.read(modulesProvider.future);
         for (final m in modules) {
-          if (m.endLevel == currentLevel.id) {
+          if (m.endLevel == currentLevel.id && m.hasParableContent) {
             completedModule = m;
             break;
           }

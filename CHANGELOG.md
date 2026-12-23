@@ -47,6 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Missing level assets now fall back to Hive and Firestore. Registry 4.1 isolates the five-lesson, 72-module pack from older clients. Unfinished parables no longer open a blank challenge reward dialog.
+
 - The level-complete divider spans the card. The ornament is a wide rule, and scaling it to a fixed height had collapsed it into the middle.
 - Enter on the web sign-in password field submits. The form has two text fields and no submit button, so the browser was dropping that key. Enter on email still moves to password.
 - Sign-in keyboard focus moves from email to password. On the web, Tab and Shift+Tab walk the two fields and then the next control. Arrow Up, Arrow Down, and the mobile previous and next keys switch between the fields on web and on the device. Enter on email moves to password. Enter on password still submits.

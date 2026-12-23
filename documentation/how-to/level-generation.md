@@ -125,8 +125,8 @@ If a level JSON file is corrupted or fails validation:
 ## 6. Uploading Levels to Firestore (dev → preview → prod)
 
 Levels reach players over the air: `levels_{env}/{logicalId}` plus the
-`configs_{env}/modules` and `configs_{env}/biblical_themes` registries. The
-uploaders validate everything locally first (mappings resolve, JSON parses,
+`configs_{env}/modules_4.1` and `configs_{env}/biblical_themes` registries. The
+uploaders validate inputs locally first (mappings resolve, JSON parses,
 1 MiB doc limits), write via BulkWriter with retry, and support resume.
 
 ```bash
@@ -148,11 +148,31 @@ task firebase:levels:upload ENV=dev ARGS='--only-missing'
 task firebase:levels:upload ENV=preview
 task firebase:themes:upload ENV=preview
 task firebase:scriptures:upload ENV=preview
-node scripts/firebase/backup_firestore.js prod # CONFIRM_PROD_BACKUP=yes if asked
+CONFIRM_PROD_BACKUP=yes node scripts/firebase/backup_firestore.js prod
 CONFIRM_PROD_UPLOAD=yes task firebase:levels:upload ENV=prod
 CONFIRM_PROD_UPLOAD=yes task firebase:themes:upload ENV=prod
 CONFIRM_PROD_UPLOAD=yes task firebase:scriptures:upload ENV=prod
 ```
+
+### Publishing just the 505–1512 pack
+
+Verify that levels 1–504 are already present. Repeat the range upload in
+dev and preview first. Check the transition from 504 to 505, offline replay
+after a download, and completion of challenge 525 before publishing to prod.
+
+```bash
+CONFIRM_PROD_UPLOAD=yes node scripts/firebase/upload_levels.js prod --range=505-1512 --dry-run
+CONFIRM_PROD_BACKUP=yes node scripts/firebase/backup_firestore.js prod
+CONFIRM_PROD_UPLOAD=yes node scripts/firebase/upload_levels.js prod --range=505-1512 --only-missing --skip-registry
+# After verifying the staged documents, publish the versioned registry.
+CONFIRM_PROD_UPLOAD=yes node scripts/firebase/upload_levels.js prod --range=505-1512 --only-missing
+```
+
+The uploader publishes the **entire** versioned registry after writes succeed.
+`--only-missing` skips existing level IDs without comparing their contents.
+The legacy `configs_prod/modules` document stays untouched. Builds with
+registry 4.1 also include the levels as bundled assets, so test cloud loading
+with a missing asset or the repository regression test.
 
 Notes:
 

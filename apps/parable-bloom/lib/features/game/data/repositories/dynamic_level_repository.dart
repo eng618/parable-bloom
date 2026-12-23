@@ -57,13 +57,13 @@ class DynamicLevelRepository implements LevelRepository {
         _memoryCache[levelId] = levelData;
         return levelData;
       } catch (e, stack) {
-        LoggerService.error(
-          'Failed to load local level asset $assetPath',
+        // An OTA mapping can point to an asset absent from this build.
+        LoggerService.warn(
+          "Cannot load $assetPath, checking Hive and Firestore for $levelId",
           error: e,
           stackTrace: stack,
-          tag: 'DynamicLevelRepository',
+          tag: "DynamicLevelRepository",
         );
-        throw Exception('Failed to load local level data for $levelId');
       }
     }
 

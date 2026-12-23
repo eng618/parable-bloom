@@ -59,6 +59,8 @@ class _SuccessCollection extends Mock
 
   @override
   DocumentReference<Map<String, dynamic>> doc([String? path]) {
+    expect(
+        path, data.containsKey("themes") ? "biblical_themes" : "modules_4.1");
     return _SuccessDoc(data);
   }
 }
@@ -99,6 +101,17 @@ void main() {
       final registry = await container.read(modulesRegistryProvider.future);
 
       // Bundled assets/data/modules.json: 72 modules + level mappings.
+      expect(registry["version"], kModulesRegistryVersion);
+      final modules = await container.read(modulesProvider.future);
+      expect(modules.take(24).every((m) => m.hasParableContent), isTrue);
+      expect(modules[23].endLevel, "lvl_m24_challenge");
+      expect(modules[24].startLevel, "lvl_m25_01");
+      expect(modules[24].endLevel, "lvl_m25_challenge");
+      expect(
+          modules
+              .where((m) => m.parable["title"].toString().contains("TODO"))
+              .any((m) => m.hasParableContent),
+          isFalse);
       expect(registry['modules'], isList);
       expect((registry['modules'] as List), hasLength(72));
       expect(registry['level_mappings'], isMap);
@@ -106,7 +119,7 @@ void main() {
 
     test('permission-denied prefers Hive cache over bundled assets', () async {
       final cached = {
-        'version': '4.0',
+        'version': kModulesRegistryVersion,
         'modules': [
           {'id': 'cached-module'},
         ],
@@ -156,7 +169,7 @@ void main() {
 
     test('Firestore success stays primary and refreshes the cache', () async {
       final ota = {
-        'version': '4.0',
+        'version': kModulesRegistryVersion,
         'modules': [
           {'id': 'ota-module'},
         ],
@@ -185,7 +198,7 @@ void main() {
 
     test('stale remote registry falls through to bundled assets', () async {
       final stale = {
-        'version': '3.0',
+        'version': '4.0',
         'modules': [
           {'id': 'stale-remote'},
         ],
@@ -209,7 +222,7 @@ void main() {
   group('levelMappingsProvider bundled fallback', () {
     test('empty cached mappings still expose bundled level files', () async {
       final cached = {
-        'version': '4.0',
+        'version': kModulesRegistryVersion,
         'modules': [
           {'id': 'cached-module'},
         ],
@@ -234,7 +247,7 @@ void main() {
     test('partial remote mappings override a key and keep bundled keys',
         () async {
       final ota = {
-        'version': '4.0',
+        'version': kModulesRegistryVersion,
         'modules': [
           {'id': 'ota-module'},
         ],
