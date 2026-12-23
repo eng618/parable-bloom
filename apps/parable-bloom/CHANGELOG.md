@@ -1,3 +1,34 @@
+## 1.15.0 (2026-12-23)
+
+### 🚀 Features
+
+- **levels:** add modules 25–72 cloud pack (levels 505–1512) ([#166](https://github.com/eng618/parable-bloom/pull/166))
+- support withered state for vines with aged bark and foliage ([bc2b967](https://github.com/eng618/parable-bloom/commit/bc2b967))
+- **appearance:** paint Christmas Evergreen with cedar, holly and a cranberry star ([ba14dec](https://github.com/eng618/parable-bloom/commit/ba14dec))
+- **appearance:** give Ethereal a moonstone rail and silver foliage ([4ccaec6](https://github.com/eng618/parable-bloom/commit/4ccaec6))
+- **appearance:** default to Illuminated Garden and offer watercolor Blossom and Natural Woodland ([998f6ae](https://github.com/eng618/parable-bloom/commit/998f6ae))
+- **game:** render painted wood, foliage and arrowheads on cached vine tracks ([dd7e9c2](https://github.com/eng618/parable-bloom/commit/dd7e9c2))
+
+### 🩹 Fixes
+
+- handle missing parable data in level schema and progression ([e0a3b5c](https://github.com/eng618/parable-bloom/commit/e0a3b5c))
+- **game:** rebalance level completion artwork and actions ([50ede5a](https://github.com/eng618/parable-bloom/commit/50ede5a))
+
+### 📖 Documentation
+
+- **design:** compare Ethereal and Evergreen in daylight and moonlight ([7cd340c](https://github.com/eng618/parable-bloom/commit/7cd340c))
+- **design:** explore moonlit pearl and silver foliage for Ethereal ([ec9bbc7](https://github.com/eng618/parable-bloom/commit/ec9bbc7))
+- **design:** define the visual direction for garden vines ([fa397c1](https://github.com/eng618/parable-bloom/commit/fa397c1))
+
+### ✅ Tests
+
+- **game:** compare garden vine rendering and export level previews ([6918c7a](https://github.com/eng618/parable-bloom/commit/6918c7a))
+
+### ❤️ Thank You
+
+- Eric Garcia @eng618
+- Eric N. Garcia @eng618
+
 ## 1.14.1 (2026-12-12)
 
 ### 🚀 Features
