@@ -47,3 +47,20 @@ EXPORT_VINE_PREVIEW=true task flutter:test
 The test writes `/tmp/parable-boards.png` and `/tmp/parable-vines.png`.
 The timing comparison covers CPU geometry preparation and command recording
 for one moving vine. It excludes GPU rasterization and frame presentation.
+
+## Ethereal concept
+
+The [day and night study](ethereal.png) and [board mockup](ethereal-board.png)
+explore a cool alternative to the three wood finishes. These are concept
+illustrations. The existing Ethereal skin remains unchanged.
+
+Keep the pearl triangle the brightest shape. The indigo rim separates it
+from pale clouds, and a single teal star distinguishes it at close zoom.
+Use a rounded blue tail, a winding teal stem and silver leaves. Reserve
+small white moonflowers for occasional accents, each less than half the
+width of an arrow. On dense boards, reduce flowers first.
+
+For a prototype, bake the opalescent highlight into a mirrored material
+strip and reuse the head and foliage batches. Keep light inside the shaft
+so adjacent paths stay separate without a blur pass. Check both backgrounds
+at fit zoom and measure frame times before shipping.
