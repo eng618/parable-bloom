@@ -1,6 +1,6 @@
 # Trellis art direction
 
-Proposed 2026-12-23 • Garden pack
+Updated 2026-12-23 • Garden and Christmas packs
 
 The player should see the direction first, trace a continuous wooden path second, and discover painted botanical details when zooming in. These generated studies use the gameplay screenshots as references. The board is a composition study only. Preserve the actual level coordinates, camera, background and HUD in the game.
 
@@ -32,21 +32,27 @@ Compare the existing and proposed Trellis on levels 1, 84, 378 and 483 at fit an
 
 ## Flutter render comparison
 
-The [level one comparison](rendered-level-1.png) shows Illuminated Garden,
-Blossom and Natural Woodland from left to right. The [detail view](rendered-details.png)
-shows the same styles from top to bottom. Both use the Flutter renderer.
-The comparison uses the level JSON, night plate and a fixed wood grain
-offset for each vine. It omits the game controls, grid dots and camera.
+The [original level one comparison](rendered-level-1.png) shows Illuminated
+Garden, Blossom and Natural Woodland from left to right. The updated
+[detail view](rendered-details.png) includes all five painted finishes,
+with Ethereal and Christmas Evergreen in the last two rows.
 
-On macOS, run the following from the repository root to regenerate the previews.
+The [day comparison](rendered-day.png) and [night comparison](rendered-night.png)
+show Ethereal on the left and Evergreen on the right. They use the Flutter
+renderer, level one paths, the per-vine texture offsets and the bundled
+backgrounds. The previews omit game controls, grid dots and camera motion.
+
+On macOS, run the following from the repository root to regenerate the
+detail view and both lighting comparisons.
 
 ```sh
 EXPORT_VINE_PREVIEW=true task flutter:test
 ```
 
-The test writes `/tmp/parable-boards.png` and `/tmp/parable-vines.png`.
-The timing comparison covers CPU geometry preparation and command recording
-for one moving vine. It excludes GPU rasterization and frame presentation.
+The test writes `/tmp/parable-vines.png`, `/tmp/parable-season-day.png`
+and `/tmp/parable-season-night.png`. Timings cover CPU geometry preparation
+and command recording for one moving vine. They exclude GPU rasterization
+and frame presentation.
 
 ## Ethereal concept
 
@@ -63,3 +69,11 @@ width of an arrow. On dense boards, reduce flowers first.
 The renderer uses a mirrored strip with baked highlights and the shared head and foliage batches. Keep light inside the shaft
 so adjacent paths stay separate without a blur pass. Check both backgrounds
 at fit zoom and measure frame times before shipping.
+
+## Christmas Evergreen
+
+Warm cedar and a pine-green winding stem carry alternating pine sprigs and
+holly berries. A cranberry star and gold bevel distinguish the cream arrow.
+The Christmas pack keeps its existing `trellis` ID and `needles` fallback.
+The Garden pack uses `leaves` with the same ID, so switching seasons preserves
+the player's choice in each pack.
