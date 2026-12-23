@@ -84,7 +84,7 @@ class ModuleData {
               .toList() ??
           [],
       challengeLevel: (json['challenge_level'] ?? '').toString(),
-      parable: json['parable'] as Map<String, dynamic>,
+      parable: (json["parable"] as Map<String, dynamic>?) ?? const {},
       unlockMessage: (json['unlock_message'] as String?) ?? '',
       scriptures: (json['scriptures'] as List<dynamic>?)
               ?.map((e) => ModuleScripture.fromJson(e as Map<String, dynamic>))

@@ -47,6 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Players can continue to the next module when the registry omits the parable entirely.
+
 - Missing level assets now fall back to Hive and Firestore. Registry 4.1 isolates the five-lesson, 72-module pack from older clients. Unfinished parables no longer open a blank challenge reward dialog.
 
 - The level-complete divider spans the card. The ornament is a wide rule, and scaling it to a fixed height had collapsed it into the middle.

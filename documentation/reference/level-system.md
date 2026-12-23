@@ -1,6 +1,6 @@
 ---
 title: 'Parable Bloom - Level System Reference'
-version: '3.1'
+version: '3.2'
 last_updated: '2026-12-23'
 status: 'Active'
 type: 'Technical Reference'
@@ -172,7 +172,8 @@ A global `level_mappings` object maps logical gameplay IDs to physical assets.
 
 Registry 4.1 uses five tutorial lessons and 72 modules. Clients read
 `configs_{env}/modules_4.1`, then a matching Hive registry, then bundled data.
-The original `modules` document remains available to older builds. A title
+The original `modules` document remains available to older builds. The
+`parable` field can be omitted or set to `null` until authored. A title
 alone does not trigger a parable dialog. Modules without scripture, content
 or reflection advance normally unless the player unlocks a separate scripture.
 
@@ -212,15 +213,14 @@ or reflection advance normally unless the player unlocks a separate scripture.
             "description": "The logical challenge level string key ending the module"
           },
           "parable": {
-            "type": "object",
+            "type": ["object", "null"],
             "properties": {
               "title": { "type": "string" },
               "scripture": { "type": "string" },
               "content": { "type": "string" },
               "reflection": { "type": "string" },
               "background_image": { "type": "string" }
-            },
-            "required": ["title", "scripture"]
+            }
           },
           "unlock_message": { "type": "string" },
           "scriptures": {
@@ -242,7 +242,7 @@ or reflection advance normally unless the player unlocks a separate scripture.
             }
           }
         },
-        "required": ["id", "name", "levels", "challenge_level", "parable", "theme_seed"]
+        "required": ["id", "name", "levels", "challenge_level", "theme_seed"]
       }
     }
   },

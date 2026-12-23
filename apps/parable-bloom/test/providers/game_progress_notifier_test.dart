@@ -1,3 +1,4 @@
+import "dart:convert";
 import "dart:io";
 
 import "package:cloud_firestore/cloud_firestore.dart";
@@ -8,6 +9,7 @@ import "package:hive/hive.dart";
 import "package:mocktail/mocktail.dart";
 import "package:parable_bloom/features/game/application/providers/progress_providers.dart";
 import "package:parable_bloom/features/game/data/repositories/firebase_game_progress_repository.dart";
+import "package:parable_bloom/features/game/data/repositories/hive_game_progress_repository.dart";
 import "package:parable_bloom/features/game/domain/entities/cloud_sync_state.dart";
 import "package:parable_bloom/features/game/domain/entities/game_progress.dart";
 import "package:parable_bloom/features/game/domain/repositories/game_progress_repository.dart";
@@ -175,6 +177,35 @@ void main() {
     await container.read(gameProgressProvider.notifier).syncOnReconnect();
 
     expect(container.read(gameProgressProvider), GameProgress.initial());
+  });
+
+  test("a challenge without a parable saves the next module in Hive", () async {
+    final registry =
+        jsonDecode(await File("assets/data/modules.json").readAsString())
+            as Map<String, dynamic>;
+    final modules = (registry["modules"] as List).sublist(24, 26);
+    // Simulate an OTA module published before its parable is written.
+    modules.first.remove("parable");
+    final repository = HiveGameProgressRepository(box);
+    final container = ProviderContainer(overrides: [
+      gameProgressRepositoryProvider.overrideWithValue(repository),
+      modulesRegistryProvider.overrideWith((ref) async => {"modules": modules}),
+    ]);
+    addTearDown(container.dispose);
+
+    final playlist = await container.read(modulesProvider.future);
+    expect(playlist.first.hasParableContent, isFalse);
+    final notifier = container.read(gameProgressProvider.notifier);
+    await notifier.completeLevel("lvl_m25_20");
+    expect(
+        container.read(gameProgressProvider).currentLevel, "lvl_m25_challenge");
+
+    await notifier.completeLevel("lvl_m25_challenge");
+    final saved = await repository.getProgress();
+    expect(saved.completedLevels, contains("lvl_m25_challenge"));
+    expect(saved.currentLevel, "lvl_m26_01");
+    expect(
+        container.read(gameProgressProvider).currentLevel, saved.currentLevel);
   });
 
   test(
