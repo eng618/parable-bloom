@@ -27,9 +27,9 @@
       "id": "trellis",
       "label": "Evergreen",
       "foliage": "needles",
-      "rail": "#6B4A2E",
-      "core": "#C4A574",
-      "vine": "#1B4332",
+      "rail": "#482115",
+      "core": "#CD7940",
+      "vine": "#398256",
       "arrow": "#C6A15B",
       "accent": "#C6A15B"
     },

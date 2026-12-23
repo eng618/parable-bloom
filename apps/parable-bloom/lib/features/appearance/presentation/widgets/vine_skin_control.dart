@@ -78,7 +78,7 @@ String vineSkinSubtitle(VineSkin skin) {
     VineFoliage.blossom => "Watercolor willow with cherry blossoms and buds",
     VineFoliage.glow =>
       "Moonlit pearl with silver leaves and white moonflowers",
-    VineFoliage.needles => 'Wood trellis with an evergreen vine',
+    VineFoliage.needles => "Red cedar with pine sprigs and holly berries",
     VineFoliage.none => 'Crisp stroke',
   };
 }

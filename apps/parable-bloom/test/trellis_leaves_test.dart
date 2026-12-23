@@ -1,4 +1,5 @@
 import "dart:convert";
+import "package:parable_bloom/features/appearance/data/appearance_catalog.dart";
 import "dart:io";
 import "package:parable_bloom/features/game/presentation/widgets/vine_component.dart";
 import "package:parable_bloom/features/game/domain/entities/level_data.dart";
@@ -44,13 +45,22 @@ void main() {
     skins = AppearancePack.garden.vineSkins
         .where((skin) => skin.finish != null)
         .toList();
+    final catalog = await AppearanceCatalog.load(rootBundle);
+    skins.add(catalog.seasons
+        .singleWhere((pack) => pack.id == "christmas")
+        .skinOrDefault("trellis"));
     expect(skins.map((skin) => skin.finish), GardenFinish.values);
+    final wood = await load(TrellisLeaves.woodAsset);
+    expect(wood.width, 256);
+    expect(wood.height, 96 * skins.length);
     image = await load(TrellisLeaves.asset);
     art = GardenArt(
-        wood: await load(TrellisLeaves.woodAsset),
+        wood: wood,
         heads: await load(TrellisLeaves.headsAsset),
         foliage: await load(TrellisLeaves.foliageAsset),
         leaves: image);
+    expect(art.heads.width, 192 * skins.length);
+    expect(art.foliage.height, 96 * (skins.length - 1));
   });
 
   test("both Trellis tiles render inside their lanes and clear the arrow",
@@ -172,51 +182,55 @@ void main() {
   });
 
   if (Platform.environment["EXPORT_VINE_PREVIEW"] == "true") {
-    test("export a level one comparison with game assets", () async {
-      final background = await load("assets/art/bg_night_new.png");
-      final level = LevelData.fromJson(jsonDecode(
-          await rootBundle.loadString("assets/levels/level_1.json")));
-      final recorder = PictureRecorder();
-      final canvas = Canvas(recorder)..scale(1.5);
-      for (final skin in skins) {
-        canvas.drawImageRect(
-            background,
-            Rect.fromLTWH(0, 0, background.width.toDouble(),
-                background.height.toDouble()),
-            const Rect.fromLTWH(0, 0, 416, 624),
-            Paint()..filterQuality = FilterQuality.low);
-        canvas.save();
-        canvas.translate(14, 55);
-        for (final vine in level.vines) {
-          final rail = geometry.prepare(
-              track: VineTrack.build(
-                  orderedPath: vine.orderedPath,
-                  headDirection: vine.headDirection,
-                  gridWidth: level.gridWidth,
-                  gridHeight: level.gridHeight,
-                  extensionArc: 0),
-              headArc: 0,
-              moving: false,
-              finish: skin.finish,
-              foliage: skin.foliage,
-              stride: VineMetrics.foliageStride(
-                  isAnimating: false, vineCount: level.vines.length),
-              uvPhase: VineComponent(vineData: vine, cellSize: 52).uvPhase);
-          draw(canvas, skin, rail);
+    for (final light in ["day", "night"]) {
+      test("export a level one comparison in $light lighting", () async {
+        final background = await load("assets/art/bg_${light}_new.png");
+        final level = LevelData.fromJson(jsonDecode(
+            await rootBundle.loadString("assets/levels/level_1.json")));
+        final recorder = PictureRecorder();
+        final canvas = Canvas(recorder)..scale(1.5);
+        final preview = skins.where((skin) =>
+            skin.finish == GardenFinish.pearl ||
+            skin.finish == GardenFinish.cedar);
+        for (final skin in preview) {
+          canvas.drawImageRect(
+              background,
+              Rect.fromLTWH(0, 0, background.width.toDouble(),
+                  background.height.toDouble()),
+              const Rect.fromLTWH(0, 0, 416, 624),
+              Paint()..filterQuality = FilterQuality.low);
+          canvas.save();
+          canvas.translate(14, 55);
+          for (final vine in level.vines) {
+            final rail = geometry.prepare(
+                track: VineTrack.build(
+                    orderedPath: vine.orderedPath,
+                    headDirection: vine.headDirection,
+                    gridWidth: level.gridWidth,
+                    gridHeight: level.gridHeight,
+                    extensionArc: 0),
+                headArc: 0,
+                moving: false,
+                finish: skin.finish,
+                foliage: skin.foliage,
+                stride: VineMetrics.foliageStride(
+                    isAnimating: false, vineCount: level.vines.length),
+                uvPhase: VineComponent(vineData: vine, cellSize: 52).uvPhase);
+            draw(canvas, skin, rail);
+          }
+          canvas.restore();
+          canvas.translate(416, 0);
         }
-        canvas.restore();
-        canvas.translate(416, 0);
-      }
-      final picture = recorder.endRecording();
-      final frame = await picture.toImage(624 * skins.length, 936);
-      final bytes = (await frame.toByteData(format: ImageByteFormat.png))!;
-      await File("/tmp/parable-boards.png")
-          .writeAsBytes(Uint8List.sublistView(bytes));
-      frame.dispose();
-      picture.dispose();
-    });
+        final picture = recorder.endRecording();
+        final frame = await picture.toImage(624 * preview.length, 936);
+        final bytes = (await frame.toByteData(format: ImageByteFormat.png))!;
+        await File("/tmp/parable-season-$light.png")
+            .writeAsBytes(Uint8List.sublistView(bytes));
+        frame.dispose();
+        picture.dispose();
+      });
+    }
   }
-
   test("compare moving Garden geometry and canvas recording", () {
     for (final skin in skins) {
       for (final painted in [false, true]) {

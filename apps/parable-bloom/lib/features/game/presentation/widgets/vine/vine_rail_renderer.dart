@@ -37,6 +37,7 @@ class GardenArt {
     Rect.fromLTRB(232, 18, 354, 166),
     Rect.fromLTRB(418, 18, 548, 166),
     Rect.fromLTRB(602, 15, 750, 177),
+    Rect.fromLTRB(798, 14, 939, 177),
   ];
   final _paint = Paint()..filterQuality = FilterQuality.low;
 

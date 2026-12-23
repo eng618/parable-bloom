@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Tile order shared by the Garden head and material sheets.
-enum GardenFinish { walnut, watercolor, woodland, pearl }
+enum GardenFinish { walnut, watercolor, woodland, pearl, cedar }
 
 /// Ornament stamped along a vine body.
 ///
@@ -54,6 +54,7 @@ class VineSkin {
           ("trellis", VineFoliage.leaves) => GardenFinish.walnut,
           ("blossom", VineFoliage.blossom) => GardenFinish.watercolor,
           ("woodland", VineFoliage.leaves) => GardenFinish.woodland,
+          ("trellis", VineFoliage.needles) => GardenFinish.cedar,
           ("ethereal", VineFoliage.glow) => GardenFinish.pearl,
           _ => null,
         };

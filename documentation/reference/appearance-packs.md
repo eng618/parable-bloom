@@ -59,8 +59,9 @@ The Christmas pack ships with the app. Its window is 1 December through 6 Januar
       "id": "trellis",
       "label": "Evergreen",
       "foliage": "needles",
-      "rail": "#6B4A2E",
-      "core": "#1B4332",
+      "rail": "#482115",
+      "core": "#CD7940",
+      "vine": "#398256",
       "arrow": "#C6A15B"
     },
     {
@@ -124,7 +125,7 @@ Garden offers Illuminated Garden (default, `trellis`), watercolor Blossom (`blos
 
 `rail` is the outer stroke. `core` is a hex color or `calm` (the vine's own color). `vine` is the winding stroke on a wood shaft, or the calm color when it is omitted. `arrow` is a hex color or `contrast` (a lighter shade of the body). Flat leaves `rail` and `arrow` empty: one calm stroke, and an arrow in that lighter shade.
 
-Christmas publishes `trellis` (label Evergreen: wood shaft, evergreen vine winding around it, needle stamps, candle-gold arrow) and `flat`. It does not republish blossom or ethereal.
+Christmas publishes `trellis` (Evergreen with red cedar, pine, holly and a cranberry star inside a gold-trimmed arrow) and `flat`. It does not republish blossom or ethereal.
 
 Hive `vineSkinByPack` stores a skin id per pack id, so a holiday choice does not replace the garden choice. A legacy `vineStyle` of `classic` reads as garden `trellis`, and `simple` reads as `flat`, when the per-pack map is still empty.
 

@@ -110,6 +110,7 @@ class VineRailGeometry {
             spriteRow: switch (finish) {
               GardenFinish.woodland => 1,
               GardenFinish.pearl => 2,
+              GardenFinish.cedar => 3,
               _ => 0,
             },
             // Keep moonflowers sparse on crowded boards.

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Christmas Evergreen now features red cedar, pine sprigs, holly berries and a cranberry star on a gold-trimmed arrow.
 - Ethereal now pairs a moonlit blue shaft with silver leaves, white moonflowers and a pearl arrow engraved with a teal star.
 
 - Illuminated Garden is the default Garden style. Choose watercolor Blossom or Natural Woodland in Settings or Pause. Existing skin choices carry over.

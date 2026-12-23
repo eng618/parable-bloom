@@ -95,9 +95,9 @@ void main() {
       final evergreen = christmas.vineSkins.first;
       expect(evergreen.textureAsset, isNull);
       expect(evergreen.foliage, VineFoliage.needles);
-      expect(evergreen.rail, const Color(0xFF6B4A2E));
-      expect(evergreen.core, const Color(0xFFC4A574));
-      expect(evergreen.vine, const Color(0xFF1B4332));
+      expect(evergreen.rail, const Color(0xFF482115));
+      expect(evergreen.core, const Color(0xFFCD7940));
+      expect(evergreen.vine, const Color(0xFF398256));
       expect(evergreen.arrow, const Color(0xFFC6A15B));
       expect(evergreen.flat, isFalse);
       expect(christmas.vineSkins.last.flat, isTrue);
@@ -109,7 +109,7 @@ void main() {
       expect(trellis.vine, const Color(0xFF587A22));
       expect(trellis.arrow, const Color(0xFFF6E4BD));
       expect(catalog.garden.vineSkins, AppearancePack.garden.vineSkins);
-      expect(evergreen.finish, isNull);
+      expect(evergreen.finish, GardenFinish.cedar);
       expect(trellis.finish, GardenFinish.walnut);
       final ethereal = catalog.garden.skinOrDefault("ethereal");
       expect(ethereal.finish, GardenFinish.pearl);
