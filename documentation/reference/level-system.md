@@ -1,7 +1,7 @@
 ---
 title: 'Parable Bloom - Level System Reference'
-version: '3.0'
-last_updated: '2026-01-11'
+version: '3.1'
+last_updated: '2026-12-23'
 status: 'Active'
 type: 'Technical Reference'
 ---
@@ -15,7 +15,7 @@ Parable Bloom uses a strictly typed, data-driven level system. The system distin
 Key concepts:
 
 - **Strict Schema**: All levels must strictly adhere to the JSON schema.
-- **Modules**: Levels are grouped into modules. Each module consists of a sequence of "Lesson" levels, culminating in a "Challenge" level that unlocks a Parable.
+- **Modules**: Levels are grouped into modules. Each module consists of a sequence of "Lesson" levels, culminating in a "Challenge" level that unlocks a parable when one has been authored.
 - **Separation of Concerns**: Visuals (Colors) are deterministically seeded per module but baked into level files for runtime performance.
 
 ## 2. File Structure
@@ -169,6 +169,12 @@ Applies to both `assets/levels/` and `assets/tutorials/`.
 Modules dictate the player's journey. Logical level keys (e.g. `'lvl_m01_01'`) decouple the progression graph and level sequencing from physical filenames (`level_1.json`).
 
 A global `level_mappings` object maps logical gameplay IDs to physical assets.
+
+Registry 4.1 uses five tutorial lessons and 72 modules. Clients read
+`configs_{env}/modules_4.1`, then a matching Hive registry, then bundled data.
+The original `modules` document remains available to older builds. A title
+alone does not trigger a parable dialog. Modules without scripture, content
+or reflection advance normally unless the player unlocks a separate scripture.
 
 ```json
 {
@@ -373,7 +379,7 @@ graph TD
 ```
 
 1. **Asset Bundle Check**: If the logical key exists in `modules.json`'s `level_mappings` and is bundled inside the assets, it is loaded instantly from `rootBundle`. The table the game uses is the bundled map with the active registry laid over it: a registry entry replaces the same key, and a missing, empty, or partial `level_mappings` object leaves the shipped levels addressable. A non-string entry is skipped.
-2. **Local Hive Cache Check**: If not bundled, the repository checks the local Hive box under the key `'cached_level_${levelId}'`.
+2. **Local Hive Cache Check**: If the mapping or asset is absent, or the asset cannot be parsed, the repository checks the local Hive box under the key `'cached_level_${levelId}'`.
 3. **Cloud Firestore Fetch**: If there is a cache miss, it queries the `levels_{env}` collection on Firestore (where `{env}` is dynamically resolved to `dev`, `preview`, or `prod` depending on the running target). Upon a successful download, the level JSON is immediately mirrored into the local Hive box to support subsequent offline play.
 
 ### 7.2 Database Schema & Environments

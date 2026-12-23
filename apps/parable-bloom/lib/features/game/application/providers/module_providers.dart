@@ -25,10 +25,14 @@ class ModuleLoadException implements Exception {
 /// Expected modules registry schema version (assets/data/modules.json).
 /// Bumped on breaking changes (e.g. the 4.0 unified level-ID migration) so
 /// stale Hive caches from older installs are discarded instead of served.
-const String kModulesRegistryVersion = '4.0';
+/// Version 4.1 requires the five-lesson tutorial and remote asset fallback.
+const String kModulesRegistryVersion = "4.1";
+
+// Legacy builds read "modules" without always checking the schema version.
+const _registryDocument = "modules_$kModulesRegistryVersion";
 
 /// Provides the raw modules registry JSON map.
-/// Tries Firestore (configs_{env}/modules), falling back to Hive cache, and finally bundled assets.
+/// Tries Firestore (configs_{env}/modules_{version}), falling back to Hive cache, and finally bundled assets.
 final modulesRegistryProvider =
     FutureProvider<Map<String, dynamic>>((ref) async {
   final box = ref.watch(hiveBoxProvider);
@@ -43,7 +47,7 @@ final modulesRegistryProvider =
       final firestore = ref.read(firestoreProvider);
       final doc = await firestore
           .collection(configsCollection)
-          .doc('modules')
+          .doc(_registryDocument)
           .get()
           .timeout(const Duration(seconds: 2));
       if (doc.exists && doc.data() != null) {
@@ -55,7 +59,7 @@ final modulesRegistryProvider =
           final jsonStr = json.encode(data);
           await box.put('cached_modules_registry', jsonStr);
           LoggerService.info(
-            'Successfully fetched and cached modules registry from Firestore ($configsCollection/modules)',
+            'Successfully fetched and cached modules registry from Firestore ($configsCollection/$_registryDocument)',
             tag: 'modulesRegistryProvider',
           );
           return data;

@@ -65,6 +65,10 @@ class ModuleData {
     return result;
   }
 
+  /// Generated modules may have only a working title until authored.
+  bool get hasParableContent => const ["scripture", "content", "reflection"]
+      .any((key) => (parable[key] as String?)?.trim().isNotEmpty == true);
+
   bool containsLevel(String levelId) {
     return levels.contains(levelId) ||
         (challengeLevel.isNotEmpty && levelId == challengeLevel);

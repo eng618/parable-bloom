@@ -66,6 +66,34 @@ void main() {
   });
 
   group('DynamicLevelRepository Baseline & Memory Cache Tests', () {
+    test("missing mapped asset downloads once and replays offline", () async {
+      const mappings = {"lvl_test": "levels/unbundled.json"};
+      const cacheKey = "cached_level_lvl_test";
+      when(() => mockCacheBox.containsKey(cacheKey)).thenReturn(false);
+      when(() => mockSnapshot.exists).thenReturn(true);
+      when(() => mockSnapshot.data()).thenReturn(testLevelJson);
+      when(() => mockCacheBox.put(cacheKey, any())).thenAnswer((_) async {});
+
+      final online = DynamicLevelRepository(
+        firestore: mockFirestore,
+        localMappings: mappings,
+        cacheBox: mockCacheBox,
+      );
+      expect((await online.getLevel("lvl_test")).id, "lvl_test");
+      final cached = verify(() => mockCacheBox.put(cacheKey, captureAny()))
+          .captured
+          .single;
+      when(() => mockCacheBox.containsKey(cacheKey)).thenReturn(true);
+      when(() => mockCacheBox.get(cacheKey)).thenReturn(cached);
+
+      final offline = DynamicLevelRepository(
+        localMappings: mappings,
+        cacheBox: mockCacheBox,
+      );
+      expect((await offline.getLevel("lvl_test")).name, "Test Level");
+      verify(() => mockDoc.get()).called(1);
+    });
+
     test('loads dynamic levels from Firestore and caches in Hive', () async {
       final repository = DynamicLevelRepository(
         firestore: mockFirestore,

@@ -3,7 +3,7 @@
  *
  * Batch-upload generated level JSON files from local assets to Cloud
  * Firestore levels collections (levels_dev, levels_preview, levels_prod),
- * plus the modules registry (configs_{env}/modules).
+ * plus the modules registry (configs_{env}/modules_{version}).
  *
  * Writes go through Firestore BulkWriter (automatic retry with backoff,
  * throttling) instead of sequential single writes.
@@ -19,15 +19,15 @@
  *                      uploaded, write nothing.
  *   --only-missing     List existing level docs first and skip them
  *                      (resume / idempotent re-runs).
- *   --range A-B        Only physical levels A..B inclusive (e.g. 106-504).
- *                      Registry (configs/modules) is still uploaded.
- *   --skip-registry    Skip the configs_{env}/modules write.
+ *   --range=A-B        Only physical levels A..B inclusive (e.g. 106-504).
+ *                      Registry (versioned document) is still uploaded.
+ *   --skip-registry    Skip the configs_{env}/modules_{version} write.
  *
  * Examples:
  *   node scripts/firebase/upload_levels.js dev
  *   FIRESTORE_EMULATOR_HOST="localhost:8080" node scripts/firebase/upload_levels.js dev --dry-run
  *   node scripts/firebase/upload_levels.js dev --only-missing
- *   node scripts/firebase/upload_levels.js dev --range 106-504
+ *   node scripts/firebase/upload_levels.js dev --range=106-504
  *   CONFIRM_PROD_UPLOAD=yes node scripts/firebase/upload_levels.js prod
  */
 
@@ -91,7 +91,6 @@ if (env === 'prod' && !usingEmulator && process.env.CONFIRM_PROD_UPLOAD !== 'yes
 console.log(`Upload plan (levels):`);
 console.log(`   Environment:   ${env}`);
 console.log(`   Collection:    ${collectionName}`);
-console.log(`   Registry:      ${SKIP_REGISTRY ? 'skipped' : configsCollection + '/modules'}`);
 console.log(`   Mode:          ${DRY_RUN ? 'DRY RUN (no writes)' : 'live' + (usingEmulator ? ' (emulator)' : ' (cloud)')}`);
 if (ONLY_MISSING) console.log(`   Resume:        skipping docs that already exist`);
 if (rangeFlag) console.log(`   Range:         physical levels ${rangeStart}-${rangeEnd}`);
@@ -133,6 +132,14 @@ try {
   console.error(`Error parsing modules.json:`, e.message);
   process.exit(1);
 }
+
+// Older clients read the unversioned document without a compatibility gate.
+if (typeof modulesData.version !== 'string' || !/^\d+\.\d+$/.test(modulesData.version)) {
+  console.error('Error: expected a major.minor modules registry version.');
+  process.exit(1);
+}
+const registryRef = db.collection(configsCollection).doc(`modules_${modulesData.version}`);
+console.log(`   Registry:      ${SKIP_REGISTRY ? 'skipped' : registryRef.path}`);
 
 if (!modulesData.level_mappings || typeof modulesData.level_mappings !== 'object') {
   console.error('Error: level_mappings missing or invalid in modules.json');
@@ -215,16 +222,6 @@ async function existingIds() {
 }
 
 async function uploadAll() {
-  if (!SKIP_REGISTRY) {
-    console.log(`Uploading modules registry to ${configsCollection}/modules (${registryBytes} bytes)...`);
-    if (DRY_RUN) {
-      console.log('   (dry run: skipped)');
-    } else {
-      await db.collection(configsCollection).doc('modules').set(modulesData);
-      console.log(`   Done.`);
-    }
-  }
-
   let queue = plan;
   if (ONLY_MISSING && !DRY_RUN) {
     const ids = await existingIds();
@@ -236,6 +233,7 @@ async function uploadAll() {
   }
 
   if (DRY_RUN) {
+    if (!SKIP_REGISTRY) console.log(`Dry run: would publish ${registryRef.path} (${registryBytes} bytes).`);
     const totalBytes = queue.reduce((n, item) => n + item.bytes, 0);
     console.log(`Dry run: would write ${queue.length} docs (~${totalBytes} bytes) to ${collectionName}.`);
     console.log(`   First: ${queue[0].logicalKey}, last: ${queue[queue.length - 1].logicalKey}`);
@@ -266,6 +264,12 @@ async function uploadAll() {
   if (writeErrors > 0) {
     console.error(`   ${writeErrors} doc(s) failed (see above). Re-run with --only-missing to resume.`);
     process.exit(1);
+  }
+
+  // Publish only after all queued level writes have succeeded.
+  if (!SKIP_REGISTRY) {
+    await registryRef.set(modulesData);
+    console.log(`Published ${registryRef.path} (${registryBytes} bytes).`);
   }
 }
 

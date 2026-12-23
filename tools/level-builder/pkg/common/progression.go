@@ -4,7 +4,7 @@ package common
 //
 // Each module holds 21 levels: 5 Seedling, 5 Sprout, 5 Nurturing,
 // 5 Flourishing, then 1 Transcendent challenge. For module N,
-// level IDs are (N-1)*21+1 .. (N-1)*21+21 (modules 1-24 = levels 1-504).
+// level IDs are (N-1)*21+1 .. (N-1)*21+21 (modules 1-72 = levels 1-1512).
 //
 // This must stay in sync with:
 //   - pkg/batch GenerateModule levelsToGen

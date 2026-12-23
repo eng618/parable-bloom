@@ -32,7 +32,7 @@ task levels:generate:all
 
 ### Generating Module Batches (canonical flow)
 
-Levels are generated per module (21 levels each; modules 1–24, 504 levels,
+Levels are generated per module (21 levels each; modules 1–72, 1512 levels,
 shipped in `assets/levels/`)
 following the canonical 21-per-module progression (`tools/level-builder/pkg/common/progression.go`):
 5× Seedling, Sprout, Nurturing, Flourishing, then a Transcendent challenge.
@@ -51,8 +51,10 @@ share that falls from the first slot of a tier to the last). The files in
 # Canonical flow: generate modules 1-5 (Levels 1-105) with the batch generator
 task levels:generate:all
 
-# Generate the cloud expansion, e.g. modules 6-24 (Levels 106-504)
-START_MODULE=6 END_MODULE=24 ./generate_all.sh
+# Cloud expansions (21 levels per module; MaxModuleID=99):
+#   modules 6-24  → Levels 106-504
+#   modules 25-72 → Levels 505-1512 (~next 1k pack; 1008 levels)
+START_MODULE=25 END_MODULE=72 ./generate_all.sh
 
 # Or generate a single module (e.g., Module 1 = Levels 1-21)
 ./tools/level-builder/level-builder batch --module 1 --overwrite --verbose
@@ -123,8 +125,8 @@ If a level JSON file is corrupted or fails validation:
 ## 6. Uploading Levels to Firestore (dev → preview → prod)
 
 Levels reach players over the air: `levels_{env}/{logicalId}` plus the
-`configs_{env}/modules` and `configs_{env}/biblical_themes` registries. The
-uploaders validate everything locally first (mappings resolve, JSON parses,
+`configs_{env}/modules_4.1` and `configs_{env}/biblical_themes` registries. The
+uploaders validate inputs locally first (mappings resolve, JSON parses,
 1 MiB doc limits), write via BulkWriter with retry, and support resume.
 
 ```bash
@@ -146,11 +148,31 @@ task firebase:levels:upload ENV=dev ARGS='--only-missing'
 task firebase:levels:upload ENV=preview
 task firebase:themes:upload ENV=preview
 task firebase:scriptures:upload ENV=preview
-node scripts/firebase/backup_firestore.js prod # CONFIRM_PROD_BACKUP=yes if asked
+CONFIRM_PROD_BACKUP=yes node scripts/firebase/backup_firestore.js prod
 CONFIRM_PROD_UPLOAD=yes task firebase:levels:upload ENV=prod
 CONFIRM_PROD_UPLOAD=yes task firebase:themes:upload ENV=prod
 CONFIRM_PROD_UPLOAD=yes task firebase:scriptures:upload ENV=prod
 ```
+
+### Publishing just the 505–1512 pack
+
+Verify that levels 1–504 are already present. Repeat the range upload in
+dev and preview first. Check the transition from 504 to 505, offline replay
+after a download, and completion of challenge 525 before publishing to prod.
+
+```bash
+CONFIRM_PROD_UPLOAD=yes node scripts/firebase/upload_levels.js prod --range=505-1512 --dry-run
+CONFIRM_PROD_BACKUP=yes node scripts/firebase/backup_firestore.js prod
+CONFIRM_PROD_UPLOAD=yes node scripts/firebase/upload_levels.js prod --range=505-1512 --only-missing --skip-registry
+# After verifying the staged documents, publish the versioned registry.
+CONFIRM_PROD_UPLOAD=yes node scripts/firebase/upload_levels.js prod --range=505-1512 --only-missing
+```
+
+The uploader publishes the **entire** versioned registry after writes succeed.
+`--only-missing` skips existing level IDs without comparing their contents.
+The legacy `configs_prod/modules` document stays untouched. Builds with
+registry 4.1 also include the levels as bundled assets, so test cloud loading
+with a missing asset or the repository regression test.
 
 Notes:
 
