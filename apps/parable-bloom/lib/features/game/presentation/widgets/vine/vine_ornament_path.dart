@@ -1,3 +1,4 @@
+import "package:parable_bloom/features/game/presentation/widgets/vine/trellis_leaves.dart";
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
@@ -61,6 +62,8 @@ class VineOrnamentPath {
     required double headArc,
     required double windowLength,
     required int stride,
+    TrellisLeaves? leafBatch,
+    int spriteRow = 0,
     required VineFoliage foliage,
     required Float32List scratch,
   }) {
@@ -75,20 +78,36 @@ class VineOrnamentPath {
 
     final strideSafe = math.max(1, stride);
     final maxAnchor = (windowLength / _pitch).ceil().clamp(0, 4096);
-    for (var i = strideSafe; i < maxAnchor; i += strideSafe) {
+    // Use the emitted stamp index for variation even at strides 2 and 4.
+    final first =
+        math.max(1, (VineMetrics.arrowClearArc / (_pitch * strideSafe)).ceil());
+    final count = math.max(0, (maxAnchor - 1) ~/ strideSafe - first + 1);
+    leafBatch?.resize(count, row: spriteRow);
+    for (var i = first * strideSafe; i < maxAnchor; i += strideSafe) {
       final arc = headArc - i * _pitch;
       if (arc < headArc - windowLength) break;
-      if (!clearsArrow(headArc, arc)) continue;
+      final index = i ~/ strideSafe - first;
 
       track.sampleAt(arc, scratch);
       final origin = _alongWind(
         Offset(scratch[0], scratch[1]),
         scratch[2],
         scratch[3],
-        arc,
+        arc - headArc,
       );
       final nx = scratch[2];
       final ny = scratch[3];
+      if (leafBatch != null) {
+        // Differentiate the winding sine to orient the leaf along the stem.
+        const frequency = 2 * math.pi / VineMetrics.windWavelength;
+        final slope = VineMetrics.windAmplitude *
+            frequency *
+            math.cos((arc - headArc) * frequency);
+        final length = math.sqrt(1 + slope * slope);
+        leafBatch.place(index, origin, (nx - slope * ny) / length,
+            (ny + slope * nx) / length);
+        continue;
+      }
       final tangent = math.atan2(-nx, ny);
       switch (foliage) {
         case VineFoliage.leaves:
@@ -101,7 +120,7 @@ class VineOrnamentPath {
             scale: 0.55,
           );
         case VineFoliage.blossom:
-          if (i.isEven) {
+          if (index.isEven) {
             _addBlossom(fill, detail, origin);
           } else {
             _addLeaf(fill, detail, origin, tangent, bulge: 1, scale: 0.42);
@@ -129,23 +148,29 @@ class VineOrnamentPath {
     Float32List scratch,
   ) {
     final tail = headArc - windowLength;
-    final end = headArc - VineMetrics.arrowClearArc;
+    final end =
+        headArc - VineMetrics.tubeWidth * VineMetrics.arrowLengthScale * 0.3;
     if (end <= tail) return;
-    var started = false;
-    for (var arc = tail; arc <= end; arc += VineMetrics.windSample) {
+    Offset? previous;
+    for (var arc = tail;; arc = math.min(end, arc + VineMetrics.windSample)) {
       track.sampleAt(arc, scratch);
       final point = _alongWind(
         Offset(scratch[0], scratch[1]),
         scratch[2],
         scratch[3],
-        arc,
+        arc - headArc,
       );
-      if (!started) {
+      if (previous == null) {
         wind.moveTo(point.dx, point.dy);
-        started = true;
       } else {
-        wind.lineTo(point.dx, point.dy);
+        wind.quadraticBezierTo(previous.dx, previous.dy,
+            (previous.dx + point.dx) / 2, (previous.dy + point.dy) / 2);
       }
+      if (arc >= end) {
+        wind.lineTo(point.dx, point.dy);
+        break;
+      }
+      previous = point;
     }
   }
 

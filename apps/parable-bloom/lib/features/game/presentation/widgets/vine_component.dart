@@ -1,6 +1,3 @@
-import 'dart:typed_data';
-import 'dart:ui' as ui;
-
 import 'package:flame/components.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,12 +12,9 @@ import 'package:parable_bloom/features/game/presentation/widgets/grid_component.
 import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_animator.dart';
 import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_dot_reveal.dart';
 import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_bloom_renderer.dart';
-import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_foliage_atlas.dart';
 import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_metrics.dart';
-import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_ornament_path.dart';
 import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_rail_draw.dart';
 import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_slide_controller.dart';
-import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_strip_mesh.dart';
 import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_path_painter.dart';
 import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_tube_path.dart';
 import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_track.dart';
@@ -39,7 +33,6 @@ class VineComponent extends PositionComponent with ParentIsA<GridComponent> {
     required this.vineData,
     required this.cellSize,
     this.useRailRenderer = true,
-    this.foliageAtlas,
   }) {
     _animator = VineAnimator(vineData: vineData);
     final seedColor = VineColorPalette.resolve(vineData.vineColor);
@@ -54,9 +47,6 @@ class VineComponent extends PositionComponent with ParentIsA<GridComponent> {
   /// regression until the cut-over.
   final bool useRailRenderer;
 
-  /// Shared startup-baked foliage-atlas provider set by the layer.
-  final VineFoliageAtlas? foliageAtlas;
-
   late final VineAnimator _animator;
   VineAnimator get animator => _animator;
 
@@ -70,22 +60,7 @@ class VineComponent extends PositionComponent with ParentIsA<GridComponent> {
 
   VineTrack? _railTrack;
   VineTrack? get railTrack => _railTrack;
-  WindowBuffers? _stripBuffers;
-  late final VineFoliageMesh? _foliageMesh =
-      foliageAtlas == null ? null : VineFoliageMesh(atlas: foliageAtlas!);
-  final Float32List _scratch = Float32List(VineTrack.positionW);
-
-  ui.Vertices? _cachedStrip;
-  ui.Vertices? _cachedFoliage;
-  Color? _cacheStripTint;
-  Color? _cacheFoliageTint;
-  double? _cacheUvPhase;
-  bool _railIdleCacheValid = false;
-  ui.Path? _cachedSimplePath;
-  ui.Path? _cachedWindPath;
-  ui.Path? _cachedOrnamentFill;
-  ui.Path? _cachedOrnamentDetail;
-  VineFoliage? _cacheFoliageKind;
+  final _geometry = VineRailGeometry();
 
   /// Per-vine body-arc phase offset into the texture so vines sample
   /// different parts of the trellis image (deterministic from the vine id).
@@ -133,148 +108,25 @@ class VineComponent extends PositionComponent with ParentIsA<GridComponent> {
         });
   }
 
-  /// Prepares (or reuses) this frame's rail payload for the batched layer.
-  ///
-  /// Idle vines freeze their vertex objects; animating vines rebuild the
-  /// visible window sub-range every frame (O(window) work, far below the
-  /// legacy O(N) path tessellation). The flat/simple style instead builds
-  /// the stroked centerline [Path] per window — anti-aliased, no vertex
-  /// mesh work, and equally cheap (O(window) points).
-  ///
-  /// Skin texture phase ([uvPhase]) and both tints are part of the idle
-  /// cache key: the withered state flip must rebuild vertex colors and the
-  /// UV position even while the vine is not moving.
+  /// Reuse the idle rail until appearance or movement changes.
   VineRailDraw? prepareRailDraw({
-    required bool simple,
+    required GardenFinish? finish,
     required VineFoliage foliageKind,
     required int foliageStride,
-    required Color stripTint,
-    required Color foliageTint,
-    required double uvPhase,
-    required int texWidth,
-    required int texHeight,
   }) {
-    final level = parent.getCurrentLevelData();
-    if (level == null) return null;
-
     final track = _railTrack;
     if (track == null) return null;
-
-    final headArc = _slide.headArc;
-    final windowLength = track.windowLength;
-    final halfWidth = VineMetrics.texturedTubeWidth / 2;
-
-    // Idle caches are keyed on tint + skin tile (see doc comment).
-    if (!_slide.isAnimating &&
-        _railIdleCacheValid &&
-        _cacheStripTint == stripTint &&
-        _cacheFoliageTint == foliageTint &&
-        _cacheFoliageKind == foliageKind &&
-        _cacheUvPhase == uvPhase) {
-      return VineRailDraw(
+    return _geometry.prepare(
         track: track,
-        headArc: headArc,
-        strip: _cachedStrip,
-        foliage: _cachedFoliage,
-        simplePath: _cachedSimplePath,
-        windPath: _cachedWindPath,
-        ornamentFill: _cachedOrnamentFill,
-        ornamentDetail: _cachedOrnamentDetail,
-      );
-    }
-
-    ui.Vertices? strip;
-    ui.Vertices? foliage;
-    ui.Path? simplePath;
-    ui.Path? windPath;
-    ui.Path? ornamentFill;
-    ui.Path? ornamentDetail;
-    if (simple) {
-      simplePath = track.windowPath(headArc, windowLength);
-      if (foliageKind != VineFoliage.none) {
-        final ornaments = VineOrnamentPath.build(
-          track: track,
-          headArc: headArc,
-          windowLength: windowLength,
-          stride: foliageStride,
-          foliage: foliageKind,
-          scratch: _scratch,
-        );
-        windPath = ornaments.wind;
-        ornamentFill = ornaments.fill;
-        ornamentDetail = ornaments.detail;
-      }
-    } else {
-      _stripBuffers ??= VineStripMesh.allocate(track);
-      VineStripMesh.writeWindow(
-        track: track,
-        headArc: headArc,
-        windowLength: windowLength,
-        buffers: _stripBuffers!,
-        tint: stripTint,
-        halfWidth: halfWidth,
+        headArc: _slide.headArc,
+        finish: finish,
+        foliage: foliageKind,
+        stride: foliageStride,
         uvPhase: uvPhase,
-        texWidth: texWidth,
-        texHeight: texHeight,
-      );
-      strip = VineStripMesh.verticesFor(
-          _stripBuffers!, _stripBuffers!.lastVertexCount);
-
-      final mesh = _foliageMesh;
-      if (mesh != null && foliageAtlas!.supports(foliageKind)) {
-        mesh.write(
-          track: track,
-          headArc: headArc,
-          windowLength: windowLength,
-          stride: foliageStride,
-          foliage: foliageKind,
-          tint: foliageTint,
-          halfWidth: halfWidth,
-          scratch: _scratch,
-        );
-        foliage = mesh.vertices();
-      }
-    }
-
-    if (_slide.isAnimating) {
-      _railIdleCacheValid = false;
-      return VineRailDraw(
-        track: track,
-        headArc: headArc,
-        strip: strip,
-        foliage: foliage,
-        simplePath: simplePath,
-        windPath: windPath,
-        ornamentFill: ornamentFill,
-        ornamentDetail: ornamentDetail,
-      );
-    }
-
-    // Idle: freeze the freshly built payload.
-    _cachedStrip = strip;
-    _cachedFoliage = foliage;
-    _cachedSimplePath = simplePath;
-    _cachedWindPath = windPath;
-    _cachedOrnamentFill = ornamentFill;
-    _cachedOrnamentDetail = ornamentDetail;
-    _cacheStripTint = stripTint;
-    _cacheFoliageTint = foliageTint;
-    _cacheFoliageKind = foliageKind;
-    _cacheUvPhase = uvPhase;
-    _railIdleCacheValid = true;
-    return VineRailDraw(
-      track: track,
-      headArc: headArc,
-      strip: strip,
-      foliage: foliage,
-      simplePath: simplePath,
-      windPath: windPath,
-      ornamentFill: ornamentFill,
-      ornamentDetail: ornamentDetail,
-    );
+        moving: _slide.isAnimating);
   }
 
-  void invalidateRailCache() => _railIdleCacheValid = false;
+  void invalidateRailCache() => _geometry.invalidate();
 
   @override
   void update(double dt) {
@@ -464,7 +316,7 @@ class VineComponent extends PositionComponent with ParentIsA<GridComponent> {
       tailClearArc: tailClearArc,
     );
     _railClearFinished = false;
-    _railIdleCacheValid = false;
+    invalidateRailCache();
     _slideSfxResolved = false;
 
     parent.setVineAnimationState(
@@ -563,9 +415,7 @@ class VineComponent extends PositionComponent with ParentIsA<GridComponent> {
       gridHeight: level.gridHeight,
       extensionArc: extensionArc,
     );
-    _stripBuffers = null;
-    _cachedSimplePath = null;
-    _railIdleCacheValid = false;
+    invalidateRailCache();
   }
 
   /// Builds the idle rail track once per level load.

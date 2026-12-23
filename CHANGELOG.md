@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Garden vines now carry painted wood grain through bends and slides, with illustrated arrowheads and foliage. Blossom alternates flowers and buds even on dense boards.
+
 - Appearance packs. A season is a bundled manifest of art slots and optional primary, secondary, and tertiary colors. Garden is the fallback and matches the current home, level-complete, and board art. Settings → Season chooses Automatic, Garden, or a pack that is in the binary. Automatic follows a month-day window. Brightness and biblical themes are unchanged. The vine rail strokes the active pack's skin. Flat stays selectable.
 - Christmas appearance pack (`assets/themes/christmas/`). From 1 December through 6 January, Automatic uses Advent home frames, an oak cross with evergreen, a holly sprig, and a divider. Parchment grain and the board plates stay on the garden. Pine, cranberry, and candle gold replace primary, secondary, and tertiary. The evergreen vine is a wood rail, an evergreen core, and needle stamps. Store screenshot capture (`SCREENSHOT_MODE`) stays on garden.
 

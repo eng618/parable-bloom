@@ -1,3 +1,4 @@
+import "package:parable_bloom/features/game/presentation/widgets/vine/trellis_leaves.dart";
 import 'package:flame/components.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,7 +11,7 @@ import 'package:parable_bloom/features/appearance/domain/vine_skin.dart';
 import 'package:parable_bloom/features/game/application/providers/gameplay_state_providers.dart';
 import 'package:parable_bloom/features/game/presentation/widgets/grid_component.dart';
 import 'package:parable_bloom/features/game/presentation/widgets/vine_component.dart';
-import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_foliage_atlas.dart';
+
 import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_metrics.dart';
 import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_ornament_path.dart';
 import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_rail_renderer.dart';
@@ -28,8 +29,7 @@ import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_path_
 /// the per-frame Path painter for A/B regression.
 class VineLayerComponent extends PositionComponent
     with ParentIsA<GridComponent> {
-  /// Startup-baked foliage atlas for the rail renderer.
-  final VineFoliageAtlas foliageAtlas = VineFoliageAtlas();
+  GardenArt? _art;
 
   /// Live render mode (set from [vineRenderModeProvider] by GardenGame).
   VineRenderMode renderMode = VineRenderMode.rail;
@@ -46,26 +46,24 @@ class VineLayerComponent extends PositionComponent
     final game = parent.parent;
     final textures = game.vineTextures;
     final keys = <String>{
+      TrellisLeaves.asset,
+      TrellisLeaves.foliageAsset,
+      TrellisLeaves.headsAsset,
+      TrellisLeaves.woodAsset,
       ...AppearancePack.garden.vineTextureAssets,
       if (game.vineSkin.textureAsset case final asset?) asset,
     };
     try {
       await textures.ensureLoaded(game.images, keys);
-    } catch (e) {
-      LoggerService.warn(
-        'Vine textures failed to load; the board falls back to the flat stroke',
-        tag: 'VineLayer',
-        metadata: {'error': '$e'},
+      _art = GardenArt(
+        wood: textures.imageFor(TrellisLeaves.woodAsset)!,
+        heads: textures.imageFor(TrellisLeaves.headsAsset)!,
+        foliage: textures.imageFor(TrellisLeaves.foliageAsset)!,
+        leaves: textures.imageFor(TrellisLeaves.asset)!,
       );
-    }
-
-    // Bake once; GPU-cheap via toImageSync. On engines without
-    // toImageSync support the try/catch degrades gracefully to flat color.
-    try {
-      foliageAtlas.bake();
     } catch (e) {
       LoggerService.warn(
-        'Foliage atlas bake failed; foliage falls back to nothing',
+        'Vine texture unavailable, using vector fallback',
         tag: 'VineLayer',
         metadata: {'error': '$e'},
       );
@@ -135,11 +133,6 @@ class VineLayerComponent extends PositionComponent
         comp.ensureRailTrack();
         final isAnimating = comp.slide.isAnimating;
 
-        // The skin's trellis strip. Null degrades to a flat-colored vertex
-        // strip until the loader finishes.
-        final texW = textureImage?.width ?? 1024;
-        final texH = textureImage?.height ?? 1024;
-
         // Stroke skins. A failed clear paints the rail, core, ornaments,
         // and arrow in one brown. Otherwise the core is the skin color or
         // the vine's calm color, and a null arrow is a lighter shade of
@@ -159,19 +152,15 @@ class VineLayerComponent extends PositionComponent
         final ornamentDetailColor = isAttempted ? brown : ornamentPaints.detail;
 
         final rail = comp.prepareRailDraw(
-          simple: true,
+          finish: isAttempted || _art == null ? null : skin.finish,
           foliageKind: skin.flat ? VineFoliage.none : skin.foliage,
           foliageStride: isAnimating ? animatingFoliageStride : foliageStride,
-          stripTint: coreColor,
-          foliageTint: ornamentColor,
-          uvPhase: comp.uvPhase,
-          texWidth: texW,
-          texHeight: texH,
         );
         if (rail == null) continue;
         VineRailRenderer.draw(
           canvas: canvas,
           rail: rail,
+          art: _art,
           coreColor: coreColor,
           arrowColor: arrowColor,
           railColor: railColor,

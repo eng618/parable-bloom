@@ -4,7 +4,7 @@ Reference for how binds (vines) are rendered and animated. The rail renderer
 replaces the legacy per-frame Path painter; both remain reachable through the
 `vineRenderModeProvider` flag (`rail` | `legacy`) for A/B regression.
 
-Date: 2026-10-19 (last updated 2026-11-24: the shaft and arrow are the trellis; a thin vine winds around them)
+Updated 2026-12-23 for the three illustrated Garden finishes.
 
 ## Why a redesign
 
@@ -31,12 +31,12 @@ lib/features/game/presentation/widgets/
   vine/vine_track.dart         invariant "rail": baked polyline + corner arcs,
                                uniform samples (pos/normal/fade alpha)
   vine/vine_strip_mesh.dart    sliding-window vertex strip writer (reused buffers);
-                               cylindrical-wrap UVs into the real texture
+                               continuous wood grain along the vine
   vine/vine_slide_controller.dart  scalar phase machine (replaces VineAnimator)
-  vine/vine_foliage_atlas.dart startup-baked white leaf atlas + quad writer
-  vine/vine_rail_draw.dart     per-frame draw payload record
+  vine/trellis_leaves.dart     reusable transforms for the illustrated leaf atlas
+  vine/vine_rail_draw.dart     idle geometry cache and frame payload
   vine/vine_rail_renderer.dart native pass (AA stroked rail + core,
-                               winding vine, vector ornaments, triangle arrow)
+                               wood mesh, stem, ornaments and arrow)
   vine/vine_ornament_path.dart leaf, blossom, mist, and needle stamps
   vine/vine_path_painter.dart  legacy painter (legacy mode only; still samples
                                the full-scene JPEG textures)
@@ -63,7 +63,7 @@ lib/features/game/presentation/widgets/
   a fade. The vine stays opaque and keeps sliding until its tail leaves the
   viewport.
 
-### Sliding window + vertex strip
+### Sliding window and vertex strip
 
 - `VineSlideController` advances ONE scalar `headArc` per run; the body is
   always the window `[headArc - windowLength, headArc]`. Slot geometry is
@@ -78,95 +78,43 @@ lib/features/game/presentation/widgets/
 - Topology: rows form an **indexed triangle grid** (`VertexMode.triangles`
   plus a two-triangles-per-quad index list), not a chained triangle strip —
   a strip chain across a 6-column row is almost all degenerate triangles
-  and renders as hollow dashes. Foliage quads use the same indexed form.
+  and renders as hollow dashes. The index buffer grows only when a window needs more rows.
 - Per-vertex colors encode tint. A clearing vine does not fade: it is drawn
   until the tail has left the viewport, then the component is removed.
   Idle vines are still culled to the board rect.
-- The player vine is a stroke. Flat is `VineMetrics.tubeWidth` (13px). A
+- The silhouette is a stroke. Flat is `VineMetrics.tubeWidth` (13px). A
   cored skin adds `VineMetrics.railWidth` (15px) under `VineMetrics.coreWidth`
   (7px). The old photo wrap is not what the board draws.
 
-### Skin: rail, core, ornaments, arrow
+### Garden artwork
 
-Pack skins draw on the anti-aliased centerline. A square painting sampled
-through a few dozen pixels of its middle cannot read as a wrapped vine at
-this width, and `drawVertices` is never anti-aliased, so the body stays a
-stroke.
+The renderer supports walnut (`trellis`), watercolor willow (`blossom`)
+and chestnut bark (`woodland`). The corresponding `GardenFinish` values select the
+following rows or columns in `assets/art/ornaments/`.
 
-- **Flat**: one 13px stroke in the vine's calm color. The arrow is a lighter
-  shade of that color, with a dark outline.
-- **Trellis**: 15px wood rail, 7px lighter wood core, a 2.5px vine in the
-  calm color winding around the shaft, small leaves on that wind, cream
-  arrow `#F3E2B8`.
-- **Blossom**: warm wood rail, lighter wood core, the same winding vine,
-  small five-petal cherry blossoms and tiny leaves, cream arrow. Petals stay
-  `#DE7FA4` with a gold center. The arrow is the trellis finial.
-- **Ethereal**: mist rail (the rail color carries the alpha), calm core,
-  soft discs on the same wind, cyan arrow. No separate vine stroke and no blur.
-- **Christmas evergreen**: wood rail, lighter wood core, a fixed evergreen
-  vine `#1B4332` winding the shaft, needle fans and a cranberry dot,
-  candle-gold arrow.
+| Asset | Layout | Order |
+| --- | --- | --- |
+| `garden_wood.png` | 256 × 288, three horizontal rows | Walnut, willow, bark |
+| `garden_heads.png` | 576 × 192, three cropped sprites | Gold leaf, sage sprig, birch |
+| `trellis_leaves.png` | Two 96 px tiles | Light and dark leaves |
+| `garden_foliage.png` | Two rows of two 96 px tiles | Blossom and buds, ivy and fern |
 
-The wind is one sine, wavelength 56px and amplitude 5.5px, shared by the
-stroke and the stamps. Ornaments are vector paths from `VineOrnamentPath`,
-cached while the vine is idle. They stop `VineMetrics.arrowClearArc` behind
-the head and stay within `VineMetrics.ornamentReach` of the centerline. A
-failed clear paints the rail, the core, the wind, the ornaments, and the
-arrow in `VineMetrics.witheredColor`.
+`GardenArt` shares a mirrored image shader across the layer. A 15-unit
+stroke gives the shaft round ends and a smooth silhouette. Three tapered mesh rows round off the tail. The grain follows the centerline. Horizontal texture coordinates follow distance from
+the moving head, plus a stable per-vine offset. The shader mirrors every
+64 world units. Vertical coordinates stay inside one material row.
+The winding stem uses quadratic curves and the same head-relative phase as
+the foliage. Each arrow rotates around the head using the original triangle
+dimensions. Decorative pixels have no effect on hit testing or the solver.
 
-The arrow is `VineTubePath.buildArrowHead`, sized from the 13px stroke, drawn
-last. Hive `vineTexturedSkins` does not change which skin is drawn. See
-[Appearance Packs](appearance-packs.md).
+When art fails to load, the layer falls back to colored strokes, vector stamps
+and the outlined arrow. A failed move uses the brown vector treatment.
+Flat, Ethereal and Christmas Evergreen keep their stroke designs. See
+[Appearance packs](appearance-packs.md) for season selection.
 
-The cylindrical wrap below is the old strip mesh. The board does not call it.
-
-Each texture is wrapped around the tube with **cylindrical wrap UVs** pinned
-to the vine body:
-
-- `v` (along the tube axis) = `(rowArc − headArc + uvPhase) × (texHeight /
-  textureRepeatArc)`, wrapped into `[0, texHeight)`. Because `v` is
-  body-relative, the texture is pinned to the rigid vine and travels with it
-  as it slides — no more arbitrary world-anchored slices that looked like
-  random color bands.
-- `u` (around the tube's circumference) = a narrow per-column bark sliver
-  centered on `texWidth/2`, so the tube reads as a single wood dowel strip.
-- `uvPhase` is a per-vine offset (deterministic from the vine id) so vines
-  sample different parts of the trellis image.
-
-`VineMetrics.textureRepeatArc` (252px, about six cells) is the body arc over which the
-texture advances one full vertical cycle. A shorter cycle crushed the painting
-into a few pixels. `VineMetrics.textureUPerPx`
-(2.5) scales the cross-tube bark sliver. One `ImageShader` per texture
-(image px, repeated in both axes); draw-time vertex tint stays white so the
-real bark/vine detail shows. A failed clear attempt modulates the strip with
-`VineMetrics.witheredColor`, turning dead vines brown naturally (like dead
-vines on wood) — no separate withered tile needed.
-
-The old baked sine-coil atlas and its choppy repeating oval "buds" are gone.
-The strip mesh is still in the tree for that UV math. Pack skins do not
-sample it.
-
-- Idle vines freeze their built `ui.Vertices` (keyed on tint × skin tile);
-  animating vines rebuild only the window each frame.
-
-### Simple render pass (stroked path)
-
-The `simple` style does **not** render through the vertex strip: `drawVertices`
-is never edge-anti-aliased (Impeller or CanvasKit), so a crisp flat look is
-impossible there. Instead it strokes the baked centerline — a vector-crisp,
-DPI-independent pass:
-
-- `VineTrack.windowPath(headArc, windowLength)` cuts the fine baked centerline
-  (the exact legacy `buildRoundedTube` geometry) at both window edges,
-  interpolating mid-corner when an edge lands inside a corner arc.
-  `O(fine points in window)` per frame — a few hundred points for a 40-cell
-  bind; idle vines cache the built `Path` tint-keyed like the `Vertices`.
-- Draw = the centerline stroke (one stroke for flat, rail then core for a
-  cored skin), the ornament paths, then the outlined arrow. Tail coverage
-  comes from the round stroke cap. No shader and no blur.
-- The stroke stays at full alpha for the whole exit. Tail and head vacate
-  together, as one rigid vine, and keep going across the margin around the
-  grid until the tail has left the screen.
+`VineRailGeometry` caches an idle payload by track, head position, finish,
+foliage, spacing and texture phase. Moving vines reuse mesh and sprite buffers.
+The rail remains opaque until the tail leaves the viewport.
 
 ### VineSlideController (phases)
 
@@ -236,27 +184,22 @@ A blocked clear attempt is a stateful swap, driven by solver truth:
   `rawDistance.abs()`), then returns home. `justReachedBlocker` fires
   `markVineAttempted`, which flips `hasBeenAttempted` + `isWithered` in
   `VineStatesNotifier` (and decrements grace).
-- From then on (for the session) the vine renders withered in every rail
-  pass: the strip selects the baked withered skin tile, foliage quads tint
-  warm bark brown, caps/arrow head go brown, and the flat/simple stroke
-  swaps to `VineMetrics.witheredColor`. Motion never changes.
-- The idle caches key on tint × skin tile, so the flip rebuilds even when
-  the vine is not moving.
+- After a failed clear the renderer switches all parts of that vine to
+  `VineMetrics.witheredColor`, including vector leaves. A finish change invalidates
+  the idle geometry.
 
-### Foliage (one startup bake, zero per-leaf canvas draws)
+### Foliage
 
-- `VineFoliageAtlas.bake()` renders five white tiles via `PictureRecorder`
-  - `toImageSync` (classic leaf A/B mirrors, ethereal core, ethereal glow
-    halo, blossom flower). At draw time vertex colors modulate the atlas —
-    the same `texture × color` contract as the legacy painter.
-- `VineFoliageMesh` writes one quad (classic/ethereal: two mirrored
-  rotated quads + optional glow) per stride cell of the body window; quads
-  travel with the vine and rotate through corners using sampled track
-  normals. One `drawVertices` per vine regardless of leaf count. The
-  foliage tint comes from the layer: the vine's calm palette color while
-  healthy, `VineMetrics.witheredColor` when withered.
-- `Simple` style skips foliage (and the strip) entirely — see the simple
-  render pass above.
+`TrellisLeaves` reuses transform and source buffers for each vine. The
+renderer submits one `drawRawAtlas` call per vine with visible leaves.
+Moving vines sample the winding stem every two cells. Idle spacing is three
+cells or four when the board has more than 20 vines. Leaf tiles, flowers and buds alternate by stamp number so even spacing preserves variety.
+Flat skips all foliage.
+
+`test/trellis_leaves_test.dart` checks sprite placement and compares CPU
+preparation and drawing commands for vector and illustrated vines. For
+device profiling, compare UI and raster frame times in profile mode on
+levels 1, 84, 378 and 483 during slides, blocked moves and zooms.
 
 ## Constants pinned by tests
 
@@ -265,7 +208,7 @@ lane pitch, `8px` sample spacing, `2px` feather, `63px` exit fade, `15px`
 textured tube width, `63px` skin tile length (1.5 cells per vine coil),
 blocked-wiggle step pacing and the clear cruise — asserted in `test/vine_track_test.dart`,
 `test/vine_strip_mesh_test.dart`, `test/vine_slide_controller_test.dart`.
-Per-frame cost is benchmarked in `test/vine_rail_benchmark_test.dart` (a
+Strip and centerline preparation are benchmarked in `test/vine_rail_benchmark_test.dart` (a
 60-cell multi-turn bind must write + rebuild its strip — and rebuild its
 simple-window path — in well under 1.5ms per frame). Window-path edge cuts
 and length invariants are asserted in `test/vine_track_test.dart`.

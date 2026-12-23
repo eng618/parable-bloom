@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Tile order shared by the Garden head and wood sheets.
+enum GardenFinish { walnut, watercolor, woodland }
+
 /// Ornament stamped along a vine body.
 ///
 /// [leaves], [blossom], [glow], and [needles] are vector stamps on the
@@ -43,6 +46,16 @@ class VineSkin {
     this.vine,
     this.arrow,
   });
+
+  /// The Christmas trellis shares its ID with Garden but uses needles.
+  GardenFinish? get finish => flat
+      ? null
+      : switch ((id, foliage)) {
+          ("trellis", VineFoliage.leaves) => GardenFinish.walnut,
+          ("blossom", VineFoliage.blossom) => GardenFinish.watercolor,
+          ("woodland", VineFoliage.leaves) => GardenFinish.woodland,
+          _ => null,
+        };
 
   /// Hive id. Garden maps the old `classic` style to `trellis`.
   final String id;

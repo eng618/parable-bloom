@@ -44,7 +44,8 @@ class VineStripMesh {
 
   /// Reusable per-vine vertex buffers.
   static WindowBuffers allocate(VineTrack track) {
-    final maxRows = track.sampleCount + 2;
+    final maxRows =
+        track.sampleCount + 2 + 3; // Three extra rows round the painted tail.
     final verts = maxRows * columns;
     return WindowBuffers(
       positions: Float32List(verts * 2),
@@ -79,6 +80,7 @@ class VineStripMesh {
     /// Texture width/height in image px, used to wrap `v` into range.
     required int texWidth,
     required int texHeight,
+    int? gardenRow,
   }) {
     final tailArc = headArc - windowLength;
     final baseIndex = track.indexOfArc(tailArc);
@@ -94,8 +96,8 @@ class VineStripMesh {
     final halfExp = expandedHalfWidth(halfWidth);
     final feather = VineMetrics.tubeFeather;
     // Per-column position offsets across the tube and their base alpha.
-    final offs = Float32List(columns);
-    final weights = Float32List(columns);
+    final offs = buffers._offsets;
+    final weights = buffers._weights;
     for (var c = 0; c < columns; c++) {
       final t = c / (columns - 1);
       offs[c] = -halfExp + 2 * halfExp * t;
@@ -110,7 +112,7 @@ class VineStripMesh {
     final maxRows = colors.length ~/ columns;
     final uMid = texWidth / 2;
 
-    void writeRow(double frac, int idx) {
+    void writeRow(double frac, int idx, {double back = 0, double width = 1}) {
       if (row >= maxRows) return;
       // Interpolate the sample row between idx and idx+1 for exact window
       // edges (edges cut mid-row; the sample grid is coarser than motion).
@@ -151,11 +153,20 @@ class VineStripMesh {
 
       final p = row * columns * 2;
       for (var c = 0; c < columns; c++) {
-        final o = offs[c];
-        positions[p + c * 2] = (x + nX * o).toDouble();
-        positions[p + c * 2 + 1] = (y + nY * o).toDouble();
-        texCoords[p + c * 2] = uMid + o * VineMetrics.textureUPerPx;
-        texCoords[p + c * 2 + 1] = v;
+        final o = offs[c] * width;
+        positions[p + c * 2] = (x + nX * o - nY * back).toDouble();
+        positions[p + c * 2 + 1] = (y + nY * o + nX * back).toDouble();
+        if (gardenRow != null) {
+          // Mirror along the shaft in the shader. Continuous UVs avoid
+          // traversing the entire texture backwards at a repeat seam.
+          texCoords[p + c * 2] = (bodyArc + uvPhase - back) * texWidth / 64;
+          final height = texHeight / 3;
+          texCoords[p + c * 2 + 1] =
+              (gardenRow + 0.5) * height + offs[c] / halfExp * (height / 2 - 3);
+        } else {
+          texCoords[p + c * 2] = uMid + o * VineMetrics.textureUPerPx;
+          texCoords[p + c * 2 + 1] = v;
+        }
         final alphaC = alphaBase * weights[c] * 255.0;
         colors[row * columns + c] =
             ((alphaC.round().clamp(0, 255) << 24) | (r << 16) | (g << 8) | b)
@@ -165,7 +176,14 @@ class VineStripMesh {
     }
 
     // Exact tail edge, then interior sample rows, then exact head edge.
-    writeRow(_fracOf(track, tailArc, baseIndex), baseIndex);
+    final tail = _fracOf(track, tailArc, baseIndex);
+    if (gardenRow != null) {
+      // Quarter-circle samples taper the grain into the round stroke cap.
+      writeRow(tail, baseIndex, back: halfExp, width: 0);
+      writeRow(tail, baseIndex, back: halfExp * 0.866, width: 0.5);
+      writeRow(tail, baseIndex, back: halfExp * 0.5, width: 0.866);
+    }
+    writeRow(tail, baseIndex);
     for (var i = baseIndex + 1; i <= headIndex; i++) {
       writeRow(0.0, i);
     }
@@ -181,12 +199,15 @@ class VineStripMesh {
     final quads = (columns - 1) * (row - 1);
     final needed = quads * 6;
     if (buffers.indices.length < needed) {
+      buffers._initializedIndices = 0;
       buffers.indices =
           Uint16List(math.max(needed, buffers.indices.length * 2));
     }
+    // Window shifts change positions but preserve the triangle topology.
     final indices = buffers.indices;
-    var o = 0;
-    for (var r = 0; r < row - 1; r++) {
+    const perRow = (columns - 1) * 6;
+    var o = buffers._initializedIndices;
+    for (var r = o ~/ perRow; r < row - 1; r++) {
       final rowA = r * columns;
       final rowB = (r + 1) * columns;
       for (var c = 0; c < columns - 1; c++) {
@@ -202,7 +223,8 @@ class VineStripMesh {
         indices[o++] = d;
       }
     }
-    buffers.lastIndexCount = o;
+    buffers._initializedIndices = o;
+    buffers.lastIndexCount = needed;
 
     buffers.lastVertexCount = row * columns;
     return buffers.lastVertexCount;
@@ -237,6 +259,9 @@ class VineStripMesh {
 
 /// Per-vine reusable vertex buffers.
 class WindowBuffers {
+  int _initializedIndices = 0;
+  final _offsets = Float32List(VineStripMesh.columns);
+  final _weights = Float32List(VineStripMesh.columns);
   Float32List positions;
   Float32List texCoords;
   Int32List colors;
