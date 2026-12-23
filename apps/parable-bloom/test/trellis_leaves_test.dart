@@ -1,5 +1,6 @@
 import "dart:convert";
 import "dart:io";
+import "package:parable_bloom/features/game/presentation/widgets/vine_component.dart";
 import "package:parable_bloom/features/game/domain/entities/level_data.dart";
 import "dart:typed_data";
 import "package:parable_bloom/features/appearance/domain/appearance_pack.dart";
@@ -29,6 +30,7 @@ void main() {
   final scratch = Float32List(VineTrack.positionW);
   late Image image;
   late GardenArt art;
+  late List<VineSkin> skins;
   Future<Image> load(String path) async {
     final bytes = await rootBundle.load(path);
     final codec = await instantiateImageCodec(Uint8List.sublistView(bytes));
@@ -39,6 +41,10 @@ void main() {
   }
 
   setUpAll(() async {
+    skins = AppearancePack.garden.vineSkins
+        .where((skin) => skin.finish != null)
+        .toList();
+    expect(skins.map((skin) => skin.finish), GardenFinish.values);
     image = await load(TrellisLeaves.asset);
     art = GardenArt(
         wood: await load(TrellisLeaves.woodAsset),
@@ -133,7 +139,7 @@ void main() {
     final recorder = PictureRecorder();
     final canvas = Canvas(recorder)..scale(3);
     final colors = <int>{};
-    for (final skin in AppearancePack.garden.vineSkins.take(3)) {
+    for (final skin in skins) {
       final rail = prepare(skin);
       expect(rail, same(prepare(skin)));
       expect(rail.strip, isNotNull);
@@ -145,9 +151,9 @@ void main() {
       expect(fallback.ornamentFill!.getBounds().isEmpty, isFalse);
     }
     final picture = recorder.endRecording();
-    final frame = await picture.toImage(1170, 1224);
+    final frame = await picture.toImage(1170, 408 * skins.length);
     final pixels = (await frame.toByteData())!;
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < skins.length; i++) {
       final y = 3 * (26 + 136 * i);
       final offset = (1170 * y + 3 * 62) * 4;
       expect(pixels.getUint8(offset + 3), 255);
@@ -155,7 +161,7 @@ void main() {
       expect(pixels.getUint8((1170 * (y + 252) + 3 * 378) * 4 + 3),
           greaterThan(0));
     }
-    expect(colors, hasLength(3));
+    expect(colors, hasLength(skins.length));
     if (Platform.environment["EXPORT_VINE_PREVIEW"] == "true") {
       final bytes = (await frame.toByteData(format: ImageByteFormat.png))!;
       await File("/tmp/parable-vines.png")
@@ -172,7 +178,7 @@ void main() {
           await rootBundle.loadString("assets/levels/level_1.json")));
       final recorder = PictureRecorder();
       final canvas = Canvas(recorder)..scale(1.5);
-      for (final skin in AppearancePack.garden.vineSkins.take(3)) {
+      for (final skin in skins) {
         canvas.drawImageRect(
             background,
             Rect.fromLTWH(0, 0, background.width.toDouble(),
@@ -195,14 +201,14 @@ void main() {
               foliage: skin.foliage,
               stride: VineMetrics.foliageStride(
                   isAnimating: false, vineCount: level.vines.length),
-              uvPhase: 4);
+              uvPhase: VineComponent(vineData: vine, cellSize: 52).uvPhase);
           draw(canvas, skin, rail);
         }
         canvas.restore();
         canvas.translate(416, 0);
       }
       final picture = recorder.endRecording();
-      final frame = await picture.toImage(1872, 936);
+      final frame = await picture.toImage(624 * skins.length, 936);
       final bytes = (await frame.toByteData(format: ImageByteFormat.png))!;
       await File("/tmp/parable-boards.png")
           .writeAsBytes(Uint8List.sublistView(bytes));
@@ -212,28 +218,29 @@ void main() {
   }
 
   test("compare moving Garden geometry and canvas recording", () {
-    final skin = AppearancePack.garden.vineSkins.first;
-    for (final painted in [false, true]) {
-      final times = <int>[];
-      final timer = Stopwatch();
-      for (var i = -50; i < 300; i++) {
-        final recorder = PictureRecorder();
-        final canvas = Canvas(recorder);
-        timer.reset();
-        timer.start();
-        draw(
-            canvas,
-            skin,
-            prepare(skin,
-                head: i.abs().toDouble(), moving: true, painted: painted));
-        timer.stop();
-        recorder.endRecording().dispose();
-        if (i >= 0) times.add(timer.elapsedMicroseconds);
+    for (final skin in skins) {
+      for (final painted in [false, true]) {
+        final times = <int>[];
+        final timer = Stopwatch();
+        for (var i = -50; i < 300; i++) {
+          final recorder = PictureRecorder();
+          final canvas = Canvas(recorder);
+          timer.reset();
+          timer.start();
+          draw(
+              canvas,
+              skin,
+              prepare(skin,
+                  head: i.abs().toDouble(), moving: true, painted: painted));
+          timer.stop();
+          recorder.endRecording().dispose();
+          if (i >= 0) times.add(timer.elapsedMicroseconds);
+        }
+        times.sort();
+        // ignore: avoid_print
+        print(
+            "${skin.label} ${painted ? 'painted' : 'vector'} CPU recording median ${times[150]} us, p95 ${times[284]} us");
       }
-      times.sort();
-      // ignore: avoid_print
-      print(
-          "Garden ${painted ? 'painted' : 'vector'} CPU recording median ${times[150]} us, p95 ${times[284]} us");
     }
   });
 }

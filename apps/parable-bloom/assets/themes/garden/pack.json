@@ -47,9 +47,10 @@
       "id": "ethereal",
       "label": "Ethereal",
       "foliage": "glow",
-      "rail": "#66D5F4F6",
-      "core": "calm",
-      "arrow": "#74F4FF",
+      "rail": "#101F49",
+      "core": "#548DD1",
+      "vine": "#46BAAD",
+      "arrow": "#FFF8EB",
       "accent": "#74F4FF"
     },
     {

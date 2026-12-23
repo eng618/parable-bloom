@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Ethereal now pairs a moonlit blue shaft with silver leaves, white moonflowers and a pearl arrow engraved with a teal star.
+
 - Illuminated Garden is the default Garden style. Choose watercolor Blossom or Natural Woodland in Settings or Pause. Existing skin choices carry over.
 - Garden vines now carry painted wood grain through bends and slides, with illustrated arrowheads and foliage. Blossom alternates flowers and buds even on dense boards.
 

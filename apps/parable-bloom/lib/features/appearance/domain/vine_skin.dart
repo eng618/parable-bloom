@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Tile order shared by the Garden head and wood sheets.
-enum GardenFinish { walnut, watercolor, woodland }
+/// Tile order shared by the Garden head and material sheets.
+enum GardenFinish { walnut, watercolor, woodland, pearl }
 
 /// Ornament stamped along a vine body.
 ///
@@ -54,6 +54,7 @@ class VineSkin {
           ("trellis", VineFoliage.leaves) => GardenFinish.walnut,
           ("blossom", VineFoliage.blossom) => GardenFinish.watercolor,
           ("woodland", VineFoliage.leaves) => GardenFinish.woodland,
+          ("ethereal", VineFoliage.glow) => GardenFinish.pearl,
           _ => null,
         };
 
@@ -84,7 +85,8 @@ class VineSkin {
   final Color? vine;
 
   /// True when the shaft is a trellis and a vine should wind around it.
-  bool get winds => !flat && rail != null && foliage != VineFoliage.glow;
+  bool get winds =>
+      !flat && rail != null && (foliage != VineFoliage.glow || vine != null);
 
   /// Arrow fill. Null means a lighter shade of the body.
   final Color? arrow;

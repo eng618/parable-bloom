@@ -168,8 +168,10 @@ class AppearancePack {
         label: 'Ethereal',
         foliage: VineFoliage.glow,
         accent: Color(0xFF74F4FF),
-        rail: Color(0x66D5F4F6),
-        arrow: Color(0xFF74F4FF),
+        rail: Color(0xFF101F49),
+        core: Color(0xFF548DD1),
+        vine: Color(0xFF46BAAD),
+        arrow: Color(0xFFFFF8EB),
       ),
       VineSkin(
         id: 'flat',

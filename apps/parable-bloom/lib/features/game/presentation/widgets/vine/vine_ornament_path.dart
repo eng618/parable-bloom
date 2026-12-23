@@ -64,6 +64,8 @@ class VineOrnamentPath {
     required int stride,
     TrellisLeaves? leafBatch,
     int spriteRow = 0,
+    int accentEvery = 2,
+    int accentPhase = 0,
     required VineFoliage foliage,
     required Float32List scratch,
   }) {
@@ -82,7 +84,8 @@ class VineOrnamentPath {
     final first =
         math.max(1, (VineMetrics.arrowClearArc / (_pitch * strideSafe)).ceil());
     final count = math.max(0, (maxAnchor - 1) ~/ strideSafe - first + 1);
-    leafBatch?.resize(count, row: spriteRow);
+    leafBatch?.resize(count,
+        row: spriteRow, accentEvery: accentEvery, accentPhase: accentPhase);
     for (var i = first * strideSafe; i < maxAnchor; i += strideSafe) {
       final arc = headArc - i * _pitch;
       if (arc < headArc - windowLength) break;

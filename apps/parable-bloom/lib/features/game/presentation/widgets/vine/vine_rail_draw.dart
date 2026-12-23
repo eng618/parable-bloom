@@ -91,7 +91,7 @@ class VineRailGeometry {
         halfWidth: VineMetrics.railWidth / 2 - VineMetrics.tubeFeather,
         uvPhase: uvPhase,
         texWidth: 256,
-        texHeight: 288,
+        texHeight: 96 * GardenFinish.values.length,
         gardenRow: finish.index,
       );
       strip = VineStripMesh.verticesFor(buffers, count);
@@ -107,7 +107,15 @@ class VineRailGeometry {
             foliage: foliage,
             scratch: _scratch,
             leafBatch: leaves,
-            spriteRow: finish == GardenFinish.woodland ? 1 : 0);
+            spriteRow: switch (finish) {
+              GardenFinish.woodland => 1,
+              GardenFinish.pearl => 2,
+              _ => 0,
+            },
+            // Keep moonflowers sparse on crowded boards.
+            accentEvery:
+                finish == GardenFinish.pearl ? (stride >= 4 ? 7 : 4) : 2,
+            accentPhase: finish == GardenFinish.pearl ? uvPhase.toInt() : 0);
     final result = VineRailDraw(
         track: track,
         headArc: headArc,

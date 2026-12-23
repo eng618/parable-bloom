@@ -4,7 +4,7 @@ Reference for how binds (vines) are rendered and animated. The rail renderer
 replaces the legacy per-frame Path painter; both remain reachable through the
 `vineRenderModeProvider` flag (`rail` | `legacy`) for A/B regression.
 
-Updated 2026-12-23 for the three illustrated Garden finishes.
+Updated 2026-12-23 for the illustrated vine finishes.
 
 ## Why a redesign
 
@@ -89,15 +89,15 @@ lib/features/game/presentation/widgets/
 ### Garden artwork
 
 The renderer supports walnut (`trellis`), watercolor willow (`blossom`)
-and chestnut bark (`woodland`). The corresponding `GardenFinish` values select the
+chestnut bark (`woodland`) and moonstone (`ethereal`). The corresponding `GardenFinish` values select the
 following rows or columns in `assets/art/ornaments/`.
 
 | Asset | Layout | Order |
 | --- | --- | --- |
-| `garden_wood.png` | 256 × 288, three horizontal rows | Walnut, willow, bark |
-| `garden_heads.png` | 576 × 192, three cropped sprites | Gold leaf, sage sprig, birch |
+| `garden_wood.png` | 256 × 384, four horizontal rows | Walnut, willow, bark, moonstone |
+| `garden_heads.png` | 768 × 192, four cropped sprites | Gold leaf, sage sprig, birch, teal star |
 | `trellis_leaves.png` | Two 96 px tiles | Light and dark leaves |
-| `garden_foliage.png` | Two rows of two 96 px tiles | Blossom and buds, ivy and fern |
+| `garden_foliage.png` | Three rows of two 96 px tiles | Blossom and buds, ivy and fern, silver leaves and moonflowers |
 
 `GardenArt` shares a mirrored image shader across the layer. A 15-unit
 stroke gives the shaft round ends and a smooth silhouette. Three tapered mesh rows round off the tail. The grain follows the centerline. Horizontal texture coordinates follow distance from
@@ -109,7 +109,7 @@ dimensions. Decorative pixels have no effect on hit testing or the solver.
 
 When art fails to load, the layer falls back to colored strokes, vector stamps
 and the outlined arrow. A failed move uses the brown vector treatment.
-Flat, Ethereal and Christmas Evergreen keep their stroke designs. See
+Flat and Christmas Evergreen keep their stroke designs. Ethereal uses a teal winding stem with fewer moonflowers on crowded boards. See
 [Appearance packs](appearance-packs.md) for season selection.
 
 `VineRailGeometry` caches an idle payload by track, head position, finish,

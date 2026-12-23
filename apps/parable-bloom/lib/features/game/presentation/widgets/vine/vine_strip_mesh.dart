@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
+import "package:parable_bloom/features/appearance/domain/vine_skin.dart";
 
 import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_metrics.dart';
 import 'package:parable_bloom/features/game/presentation/widgets/vine/vine_track.dart';
@@ -160,7 +161,7 @@ class VineStripMesh {
           // Mirror along the shaft in the shader. Continuous UVs avoid
           // traversing the entire texture backwards at a repeat seam.
           texCoords[p + c * 2] = (bodyArc + uvPhase - back) * texWidth / 64;
-          final height = texHeight / 3;
+          final height = texHeight / GardenFinish.values.length;
           texCoords[p + c * 2 + 1] =
               (gardenRow + 0.5) * height + offs[c] / halfExp * (height / 2 - 3);
         } else {

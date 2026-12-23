@@ -10,19 +10,29 @@ class TrellisLeaves {
   static const tile = 96.0;
   static const _scale = 16.0 / tile;
   int _row = 0;
+  int _accentEvery = 2;
+  int _accentPhase = 0;
   static final _paint = Paint()..filterQuality = FilterQuality.low;
 
   Float32List _transforms = Float32List(0);
   Float32List _sources = Float32List(0);
 
   /// The same window length and spacing reuse both arrays throughout a slide.
-  void resize(int count, {int row = 0}) {
-    if (_transforms.length == count * 4 && row == _row) return;
+  void resize(int count,
+      {int row = 0, int accentEvery = 2, int accentPhase = 0}) {
+    if (_transforms.length == count * 4 &&
+        row == _row &&
+        accentEvery == _accentEvery &&
+        accentPhase == _accentPhase) {
+      return;
+    }
+    _accentEvery = accentEvery;
+    _accentPhase = accentPhase;
     _row = row;
     _transforms = Float32List(count * 4);
     _sources = Float32List(count * 4);
     for (var i = 0; i < count; i++) {
-      final x = i.isEven ? 0.0 : tile;
+      final x = (i + accentPhase) % accentEvery == 1 ? tile : 0.0;
       _sources[4 * i] = x;
       _sources[4 * i + 2] = x + tile;
       _sources[4 * i + 1] = row * tile;

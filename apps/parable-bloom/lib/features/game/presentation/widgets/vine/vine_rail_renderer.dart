@@ -36,6 +36,7 @@ class GardenArt {
     Rect.fromLTRB(38, 18, 167, 166),
     Rect.fromLTRB(232, 18, 354, 166),
     Rect.fromLTRB(418, 18, 548, 166),
+    Rect.fromLTRB(602, 15, 750, 177),
   ];
   final _paint = Paint()..filterQuality = FilterQuality.low;
 
@@ -116,7 +117,13 @@ class VineRailRenderer {
     final wind = rail.windPath;
     if (windColor != null && wind != null) {
       if (finish != null) {
-        _stroke(canvas, wind, const Color(0xFF283414).withValues(alpha: alpha),
+        _stroke(
+            canvas,
+            wind,
+            (finish == GardenFinish.pearl
+                    ? const Color(0xFF103D53)
+                    : const Color(0xFF283414))
+                .withValues(alpha: alpha),
             2.9);
       }
       _stroke(

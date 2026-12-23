@@ -111,6 +111,9 @@ void main() {
       expect(catalog.garden.vineSkins, AppearancePack.garden.vineSkins);
       expect(evergreen.finish, isNull);
       expect(trellis.finish, GardenFinish.walnut);
+      final ethereal = catalog.garden.skinOrDefault("ethereal");
+      expect(ethereal.finish, GardenFinish.pearl);
+      expect(ethereal.winds, isTrue);
       expect(catalog.garden.skinOrDefault("woodland").finish,
           GardenFinish.woodland);
       expect(catalog.garden.skinOrDefault('flat').rail, isNull);
