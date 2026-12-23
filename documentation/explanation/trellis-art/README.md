@@ -29,3 +29,21 @@ The player should see the direction first, trace a continuous wooden path second
 Prototype the broad wood highlight with the cached rail first. Bake engraving and shading into a shared arrow sprite with the collar included. Reuse the leaf batch. Avoid per-leaf draws, runtime blur and live lighting. Keep Flat unchanged and preserve vector fallbacks.
 
 Compare the existing and proposed Trellis on levels 1, 84, 378 and 483 at fit and close zoom on day and night boards. Check all four arrow directions, short vines, tight bends, blocked returns and simultaneous clears. Compare profile-mode UI and raster p95 times, missed frames and memory on the same device before adopting the artwork. Concept images belong in documentation only.
+
+## Flutter render comparison
+
+The [level one comparison](rendered-level-1.png) shows Illuminated Garden,
+Blossom and Natural Woodland from left to right. The [detail view](rendered-details.png)
+shows the same styles from top to bottom. Both use the Flutter renderer.
+The comparison uses the level JSON, night plate and a fixed wood grain
+offset for each vine. It omits the game controls, grid dots and camera.
+
+On macOS, run the following from the repository root to regenerate the previews.
+
+```sh
+EXPORT_VINE_PREVIEW=true task flutter:test
+```
+
+The test writes `/tmp/parable-boards.png` and `/tmp/parable-vines.png`.
+The timing comparison covers CPU geometry preparation and command recording
+for one moving vine. It excludes GPU rasterization and frame presentation.
