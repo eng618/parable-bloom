@@ -102,8 +102,7 @@ void main() {
   });
 
   group('GardenLeafDivider', () {
-    testWidgets('draws the ornament across the full width in its own colors',
-        (tester) async {
+    testWidgets("centers a compact ornament in its own colors", (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -117,9 +116,10 @@ void main() {
       await tester.pumpAndSettle();
 
       final image = tester.widget<Image>(find.byType(Image));
-      expect(image.fit, BoxFit.fitWidth);
+      expect(image.fit, BoxFit.contain);
       expect(image.color, isNull);
-      expect(tester.getSize(find.byType(Image)).width, 320);
+      expect(tester.getSize(find.byType(Image)), const Size(112, 28));
+      expect(tester.getCenter(find.byType(Image)).dx, 160);
     });
   });
 

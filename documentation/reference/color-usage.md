@@ -125,11 +125,11 @@ Rationale:
 
 ---
 
-## Level Completion & Ending Animations
+## Level Completion & Ending Animations (2026-12-23)
 
 When a level or tutorial lesson is completed, the app displays a parchment level-complete panel (botanical frame + leaf ornaments, shared with Home) and plays a Flame animation (Pond Ripples or Ripple Fireworks):
 
-- **Panel**: `ColorScheme.surface` card over a soft scaffold scrim; parchment grain + `assets/art/home/frame_*` vignette; leaf sprig header and `GardenLeafDivider`.
+- **Panel**: `ColorScheme.surface` card over a soft scaffold scrim; parchment grain + `assets/art/home/frame_*` vignette; a 44 px sprig above the title. `GardenLeafDivider` centers the seasonal artwork within 112 × 28 logical pixels. Each asset includes its own line.
 - **Title**: Serif "Level Complete" in `ColorScheme.primary` (forest light / moss dark).
 - **Encouraging HUD line**: `GardenEncouragingMessage` — full-width italic serif muted `onSurfaceVariant` (no side leaf flanks; botanical framing stays on the divider). Shown on **main-game** clears only — tutorials skip this parchment/message beat.
 - **Flame FX**: Light screens tint rings with forest primary (`AppTheme.primarySeed`); dark screens use sage (`AppTheme.secondarySeed`).

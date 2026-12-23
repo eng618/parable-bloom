@@ -87,8 +87,9 @@ class LevelCompleteOverlay extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(28, 28, 28, 24),
+                    SingleChildScrollView(
+                      primary: false,
+                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -96,7 +97,7 @@ class LevelCompleteOverlay extends StatelessWidget {
                           Center(
                             child: const ThemedAsset(
                               slot: AppearanceSlot.ornamentSprig,
-                              height: 56,
+                              height: 44,
                               excludeFromSemantics: true,
                             ),
                           ),
@@ -122,23 +123,26 @@ class LevelCompleteOverlay extends StatelessWidget {
                                 ),
                             textAlign: TextAlign.center,
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 8),
                           GardenLeafDivider(
                             asset: pack.asset(AppearanceSlot.ornamentDivider),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 10),
                           GardenEncouragingMessage(message: message),
                           if (onContinue != null) ...[
-                            const SizedBox(height: 24),
+                            const SizedBox(height: 20),
                             ElevatedButton(
                               onPressed: onContinue,
                               style: ElevatedButton.styleFrom(
+                                minimumSize: const Size(0, 48),
+                                visualDensity: VisualDensity.standard,
                                 padding:
-                                    const EdgeInsets.symmetric(vertical: 14),
+                                    const EdgeInsets.symmetric(vertical: 10),
                               ),
                               child: const Text(
-                                'Continue',
+                                "Continue",
                                 style: TextStyle(
+                                  fontSize: 16,
                                   fontWeight: FontWeight.w700,
                                   fontFamily: AppTheme.displayFontFamily,
                                   fontFamilyFallback:
@@ -151,6 +155,10 @@ class LevelCompleteOverlay extends StatelessWidget {
                             SizedBox(height: onContinue != null ? 4 : 24),
                             TextButton.icon(
                               onPressed: onHome,
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(0, 48),
+                                visualDensity: VisualDensity.standard,
+                              ),
                               icon: Icon(
                                 Icons.home_rounded,
                                 color: cs.onSurfaceVariant,
