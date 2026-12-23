@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Illuminated Garden is the default Garden style. Choose watercolor Blossom or Natural Woodland in Settings or Pause. Existing skin choices carry over.
 - Garden vines now carry painted wood grain through bends and slides, with illustrated arrowheads and foliage. Blossom alternates flowers and buds even on dense boards.
 
 - Appearance packs. A season is a bundled manifest of art slots and optional primary, secondary, and tertiary colors. Garden is the fallback and matches the current home, level-complete, and board art. Settings → Season chooses Automatic, Garden, or a pack that is in the binary. Automatic follows a month-day window. Brightness and biblical themes are unchanged. The vine rail strokes the active pack's skin. Flat stays selectable.

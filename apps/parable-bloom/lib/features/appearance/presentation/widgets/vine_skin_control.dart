@@ -4,14 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../application/appearance_providers.dart';
 import '../../domain/vine_skin.dart';
 
-/// Segmented picker for the active pack's vine skins.
+/// Skin picker for the active pack's vine skins.
 class VineSkinControl extends ConsumerWidget {
   const VineSkinControl({
     super.key,
     this.showLabels = true,
   });
 
-  /// Settings shows a name on each segment. The pause menu keeps icons.
+  /// Settings shows a name on each chip. The pause menu keeps icons.
   final bool showLabels;
 
   @override
@@ -23,26 +23,40 @@ class VineSkinControl extends ConsumerWidget {
         ? rendered.id
         : skins.first.id;
 
+    void choose(String id) {
+      ref.read(vineSkinByPackProvider.notifier).setSkin(pack.id, id);
+    }
+
+    if (showLabels) {
+      return Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          for (final skin in skins)
+            ChoiceChip(
+              avatar: Icon(vineSkinIcon(skin), size: 18),
+              label: Text(skin.label),
+              selected: selected == skin.id,
+              onSelected: (_) => choose(skin.id),
+            ),
+        ],
+      );
+    }
     return SegmentedButton<String>(
       showSelectedIcon: false,
       segments: [
         for (final skin in skins)
           ButtonSegment<String>(
             value: skin.id,
-            icon: Icon(vineSkinIcon(skin, outlined: !showLabels)),
-            label: showLabels ? Text(skin.label) : null,
+            icon: Icon(vineSkinIcon(skin, outlined: true), size: 19),
             tooltip: skin.label,
           ),
       ],
       selected: {selected},
-      onSelectionChanged: (selection) {
-        ref
-            .read(vineSkinByPackProvider.notifier)
-            .setSkin(pack.id, selection.first);
-      },
+      onSelectionChanged: (selection) => choose(selection.first),
       style: SegmentedButton.styleFrom(
-        visualDensity:
-            showLabels ? VisualDensity.standard : VisualDensity.comfortable,
+        padding: EdgeInsets.zero,
+        visualDensity: VisualDensity.comfortable,
       ),
     );
   }
@@ -53,9 +67,15 @@ String vineSkinSubtitle(VineSkin skin) {
   if (skin.flat) {
     return 'Crisp stroke. Easier to read on a busy board.';
   }
+  if (skin.finish == GardenFinish.woodland) {
+    return "Chestnut bark with ivy and fern tips";
+  }
+  if (skin.finish == GardenFinish.walnut) {
+    return "Polished walnut with green leaves and gold inlay";
+  }
   return switch (skin.foliage) {
     VineFoliage.leaves => 'Wood trellis with a vine winding through the leaves',
-    VineFoliage.blossom => 'Wood trellis with a vine of small cherry blossoms',
+    VineFoliage.blossom => "Watercolor willow with cherry blossoms and buds",
     VineFoliage.glow => 'A soft mist winding along a bright core',
     VineFoliage.needles => 'Wood trellis with an evergreen vine',
     VineFoliage.none => 'Crisp stroke',
@@ -63,6 +83,9 @@ String vineSkinSubtitle(VineSkin skin) {
 }
 
 IconData vineSkinIcon(VineSkin skin, {bool outlined = false}) {
+  if (skin.finish == GardenFinish.woodland) {
+    return outlined ? Icons.forest_outlined : Icons.forest;
+  }
   if (skin.flat) {
     return outlined ? Icons.grid_view_outlined : Icons.grid_view;
   }

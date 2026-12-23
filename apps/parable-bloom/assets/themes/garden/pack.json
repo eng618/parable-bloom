@@ -15,21 +15,33 @@
   "vineSkins": [
     {
       "id": "trellis",
-      "label": "Trellis",
+      "label": "Illuminated Garden",
       "foliage": "leaves",
-      "rail": "#6B4A2E",
-      "core": "#C4A574",
-      "arrow": "#F3E2B8",
-      "accent": "#F3E2B8"
+      "rail": "#442417",
+      "core": "#AA6638",
+      "arrow": "#F6E4BD",
+      "accent": "#C18B38",
+      "vine": "#587A22"
     },
     {
       "id": "blossom",
       "label": "Blossom",
       "foliage": "blossom",
-      "rail": "#8D5A4A",
-      "core": "#E0C2A4",
-      "arrow": "#F3E2B8",
-      "accent": "#DE7FA4"
+      "rail": "#815132",
+      "core": "#EBC795",
+      "arrow": "#FFF2D6",
+      "accent": "#DE7FA4",
+      "vine": "#647844"
+    },
+    {
+      "id": "woodland",
+      "label": "Natural Woodland",
+      "foliage": "leaves",
+      "rail": "#382016",
+      "core": "#925731",
+      "vine": "#68812A",
+      "arrow": "#FBE0AD",
+      "accent": "#779331"
     },
     {
       "id": "ethereal",

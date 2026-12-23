@@ -104,10 +104,15 @@ void main() {
       expect(christmas.vineSkins.last.arrow, isNull);
       final trellis = catalog.garden.skinOrDefault('trellis');
       expect(trellis.textureAsset, isNull);
-      expect(trellis.rail, const Color(0xFF6B4A2E));
-      expect(trellis.core, const Color(0xFFC4A574));
-      expect(trellis.vine, isNull);
-      expect(trellis.arrow, const Color(0xFFF3E2B8));
+      expect(trellis.rail, const Color(0xFF442417));
+      expect(trellis.core, const Color(0xFFAA6638));
+      expect(trellis.vine, const Color(0xFF587A22));
+      expect(trellis.arrow, const Color(0xFFF6E4BD));
+      expect(catalog.garden.vineSkins, AppearancePack.garden.vineSkins);
+      expect(evergreen.finish, isNull);
+      expect(trellis.finish, GardenFinish.walnut);
+      expect(catalog.garden.skinOrDefault("woodland").finish,
+          GardenFinish.woodland);
       expect(catalog.garden.skinOrDefault('flat').rail, isNull);
       expect(christmas.lightColors.primary, const Color(0xFF1B4332));
       expect(christmas.darkColors.primary, const Color(0xFFC5D5C0));
@@ -327,7 +332,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Trellis'), findsOneWidget);
+    expect(find.text("Illuminated Garden"), findsOneWidget);
+    await tester.tap(find.text("Natural Woodland"));
+    await tester.pumpAndSettle();
+    expect(
+        ProviderScope.containerOf(tester.element(find.byType(VineSkinControl)))
+            .read(renderedVineSkinProvider)
+            .id,
+        "woodland");
     expect(find.text('Blossom'), findsOneWidget);
     expect(find.text('Ethereal'), findsOneWidget);
     expect(find.text('Flat'), findsOneWidget);

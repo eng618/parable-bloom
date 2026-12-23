@@ -2,7 +2,7 @@
 
 Reference for the visual season engine. An appearance pack swaps bundled art and a few palette roles. It is not a biblical theme, and it is not the light / dark / system brightness setting.
 
-Date: 2026-11-23
+Date: 2026-12-23
 
 ## Three settings that stay separate
 
@@ -120,7 +120,7 @@ Settings → Appearance → Season lists Automatic and every loaded pack. Reset 
 
 ## Vine skins
 
-The garden manifest records four skins: `trellis`, `blossom`, `ethereal`, and `flat`. Foliage is `leaves`, `blossom`, `glow`, `needles`, or `none`. A skin does not need a texture file.
+Garden offers Illuminated Garden (default, `trellis`), watercolor Blossom (`blossom`), Natural Woodland (`woodland`), Ethereal (`ethereal`) and Flat (`flat`). Foliage is `leaves`, `blossom`, `glow`, `needles`, or `none`. A skin does not need a texture file.
 
 `rail` is the outer stroke. `core` is a hex color or `calm` (the vine's own color). `vine` is the winding stroke on a wood shaft, or the calm color when it is omitted. `arrow` is a hex color or `contrast` (a lighter shade of the body). Flat leaves `rail` and `arrow` empty: one calm stroke, and an arrow in that lighter shade.
 
