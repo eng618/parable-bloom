@@ -1,0 +1,31 @@
+# Trellis art direction
+
+Proposed 2026-12-23 • Garden pack
+
+The player should see the direction first, trace a continuous wooden path second, and discover painted botanical details when zooming in. These generated studies use the gameplay screenshots as references. The board is a composition study only. Preserve the actual level coordinates, camera, background and HUD in the game.
+
+![Illuminated Garden board study](board.png)
+
+## Why Illuminated Garden
+
+[Illuminated Garden](illuminated-garden.png) keeps a clear ivory triangle against both sky colors. Reserve the bright metal accent for the head. Across a whole board a matching gold tail would give each vine two competing focal points. Use the simpler rounded wood tail from the board study.
+
+[Natural Woodland](natural-woodland.png) has convincing bark, but its fern silhouettes spread into the gaps between paths. [Watercolor Trellis](watercolor-trellis.png) has delicate foliage worth revisiting for Blossom. Its pale wood loses separation against the daytime sky.
+
+## Drawing one vine
+
+| Part | Proposed treatment |
+| --- | --- |
+| Head | Keep the existing triangle footprint. Surround ivory #F6E4BD with a dark walnut rim #382016. Place one narrow antique gold collar #C18B38 at its base. At close zoom a single leaf engraving follows the direction of travel. |
+| Shaft | Keep the 15-unit rail and rounded turns. Use a walnut body #774326 with a continuous amber ridge #CC9053. Run understated grain along the path. Keep the silhouette smooth through bends. |
+| Stem | Use a slender olive curve #537522. Smooth the winding line through changes in direction. Let the stem meet the collar without crossing the arrow face. |
+| Leaves | Keep the painted green pair of tones. Anchor leaves at their stems. Alternate singles with occasional paired tips within the existing 11-unit reach. On crowded boards remove the second leaf first. |
+| Tail | Finish at the current endpoint with a rounded walnut cap and a short highlight. Leave it free of metal and pointed shapes. |
+| Failed move | Keep the existing brown withered treatment and directional silhouette. Remove gold and green accents together. |
+| Motion | Keep grain and foliage attached during slides and reversals. Preserve the existing clear bloom and timing. |
+
+## Performance and review
+
+Prototype the broad wood highlight with the cached rail first. Bake engraving and shading into a shared arrow sprite with the collar included. Reuse the leaf batch. Avoid per-leaf draws, runtime blur and live lighting. Keep Flat unchanged and preserve vector fallbacks.
+
+Compare the existing and proposed Trellis on levels 1, 84, 378 and 483 at fit and close zoom on day and night boards. Check all four arrow directions, short vines, tight bends, blocked returns and simultaneous clears. Compare profile-mode UI and raster p95 times, missed frames and memory on the same device before adopting the artwork. Concept images belong in documentation only.
