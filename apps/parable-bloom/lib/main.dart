@@ -129,12 +129,12 @@ Future<void> main() async {
     }
   }
 
-  // Session attributes have to be in place before SoLoud opens its
-  // output. The engine is initialized unmanaged on Android so this
-  // game usage is the one that sticks. Screenshot mode stays silent.
+  // Supply the mixer explicitly in every build mode. Flutter's debug
+  // binding metadata is absent in production, even after initialization.
+  SoloudGardenAudioEngine? audioEngine;
   if (!_isScreenshotMode) {
     await GardenAudioSession.ensureConfigured();
-    await SoloudGardenAudioEngine.ensureInitialized();
+    audioEngine = await SoloudGardenAudioEngine.ensureInitialized();
   }
 
   runApp(
@@ -142,6 +142,7 @@ Future<void> main() async {
       overrides: [
         hiveBoxProvider.overrideWithValue(hiveBox),
         analyticsServiceProvider.overrideWithValue(analyticsService),
+        gardenAudioEngineProvider.overrideWithValue(audioEngine),
       ],
       child: const ParableBloomApp(),
     ),

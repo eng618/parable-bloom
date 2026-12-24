@@ -204,7 +204,9 @@ class HapticsEnabledNotifier extends Notifier<bool> {
 final backgroundAudioControllerProvider = Provider<BackgroundAudioController>((
   ref,
 ) {
-  final controller = BackgroundAudioController();
+  final controller = BackgroundAudioController(
+    engine: ref.watch(gardenAudioEngineProvider),
+  );
 
   ref.onDispose(() {
     unawaited(controller.dispose());
@@ -220,7 +222,8 @@ final backgroundAudioControllerProvider = Provider<BackgroundAudioController>((
 });
 
 final sfxControllerProvider = Provider<SfxController>((ref) {
-  final controller = SfxController();
+  final controller =
+      SfxController(engine: ref.watch(gardenAudioEngineProvider));
 
   ref.onDispose(() {
     unawaited(controller.dispose());

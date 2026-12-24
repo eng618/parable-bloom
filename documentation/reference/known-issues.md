@@ -24,8 +24,12 @@ This document serves as an information-oriented technical reference detailing su
 
 ### 2. Android music and sound effects
 
-- **Behavior**: One SoLoud engine mixes the music loop and every cue. Voices start without a per-cue media-player seek. SoLoud's default Android stream is media usage, which would replace the game session on init.
-- **Handling**: `GardenAudioSession` configures the session before `SoLoud.init`: Android `USAGE_GAME` with music content type, focus gain, and `androidWillPauseWhenDucked: false`. iOS stays `AVAudioSessionCategory.playback`. The engine is initialized with unmanaged AAudio attributes so that session sticks. Effect clips are decoded once. The music file streams from disk and its voice is protected so cues cannot steal it. Both controllers are read from `ParableBloomApp.initState`, because Flutter does not deliver the initial `resumed` state and the first lifecycle callback is usually the transition to background. Screenshot mode does not start audio.
+Updated 2026-12-24.
+
+- **Startup**. The app configures `GardenAudioSession` and initializes SoLoud before starting the UI. Both controllers read the same mixer through Riverpod. Flutter's `BindingBase.debugBindingType()` always returns null in release builds, so it cannot establish whether audio is available.
+- **Playback**. The protected background loop streams from disk and short cues load into memory. The two switches use independent Hive settings and default to on. Screenshot builds deliberately skip mixer initialization.
+- **Focus**. Android focus requests use game usage, music content type and focus gain. The low-latency SoLoud backend ignores the AAudio attribute override. On resume the app requests focus before resuming the existing loop.
+- **Release check**. On a physical device with media volume up, cold-start a normal release build. Listen for music, a menu cue and a vine slide. Disable each channel separately and reopen the app to verify the saved preferences. Background and resume once, checking for a single loop. If both channels stay silent, check startup logs for `SoLoud init failed` or `Audio session configuration failed`.
 
 ### 3. Canvas Scaling & Viewport Adaptability
 

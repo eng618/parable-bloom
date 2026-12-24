@@ -3,11 +3,15 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../config/environment_config.dart';
 import '../services/analytics_service.dart';
+import "../services/garden_audio_engine.dart";
 import '../services/scripture_service.dart';
 import 'infrastructure_providers.dart';
 
 String encodeScriptureDocId(String reference) =>
     Uri.encodeComponent(reference).replaceAll('/', '_');
+
+/// Startup supplies the initialized mixer. Tests and screenshots default to silence.
+final gardenAudioEngineProvider = Provider<GardenAudioEngine?>((ref) => null);
 
 final analyticsServiceProvider = Provider<AnalyticsService>((ref) {
   return AnalyticsService();

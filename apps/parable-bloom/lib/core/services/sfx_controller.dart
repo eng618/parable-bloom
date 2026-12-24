@@ -1,10 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-
 import 'garden_audio_engine.dart';
 import 'logger_service.dart';
-import 'soloud_garden_audio_engine.dart';
 
 /// Gameplay / UI sound effects that sit on top of ambient music.
 enum GameSfx {
@@ -32,15 +29,13 @@ enum GameSfx {
 /// [GardenAudioEngine.play] returns the voice immediately, so a cue that
 /// is still audible does not block the next one.
 ///
-/// Pure unit tests without [WidgetsFlutterBinding] no-op instead of
-/// touching the engine, unless an [engine] is injected.
+/// Without an injected engine, tests and screenshot runs stay silent.
 class SfxController {
   SfxController({
     GardenAudioEngine? engine,
   }) : _engine = engine;
 
   final GardenAudioEngine? _engine;
-  GardenAudioEngine? _resolved;
   final Map<GameSfx, GardenAudioClip> _clips = {};
   final Map<GameSfx, List<GardenAudioVoice>> _voices = {};
   final Map<GameSfx, Future<void>> _playTails = {};
@@ -108,7 +103,7 @@ class SfxController {
 
   Future<void> setVolume(double volume) async {
     _volume = volume.clamp(0.0, 1.0);
-    final engine = _engineForPlay();
+    final engine = _engine;
     if (engine == null) return;
     for (final entry in _voices.entries) {
       final gain = _gain(entry.key, null);
@@ -129,7 +124,7 @@ class SfxController {
   }
 
   Future<void> _loadAll() async {
-    final engine = _engineForPlay();
+    final engine = _engine;
     if (engine == null) {
       _unavailable = true;
       return;
@@ -202,7 +197,7 @@ class SfxController {
       return;
     }
     final clip = _clips[sfx];
-    final engine = _engineForPlay();
+    final engine = _engine;
     if (clip == null || engine == null) return;
     if (_looping.contains(sfx)) {
       await _stopVoices(sfx);
@@ -290,7 +285,7 @@ class SfxController {
 
   Future<void> dispose() async {
     await stopAll();
-    final engine = _engineForPlay();
+    final engine = _engine;
     final clips = List<GardenAudioClip>.of(_clips.values);
     _clips.clear();
     _voices.clear();
@@ -308,17 +303,10 @@ class SfxController {
     return _volume * scale;
   }
 
-  GardenAudioEngine? _engineForPlay() {
-    if (_engine != null) return _engine;
-    if (_unavailable) return _resolved;
-    if (BindingBase.debugBindingType() == null) return null;
-    return _resolved ??= SoloudGardenAudioEngine();
-  }
-
   Future<void> _stopVoices(GameSfx sfx) async {
     final voices = _voices.remove(sfx);
     if (voices == null || voices.isEmpty) return;
-    final engine = _engineForPlay();
+    final engine = _engine;
     if (engine == null) return;
     for (final voice in voices) {
       try {

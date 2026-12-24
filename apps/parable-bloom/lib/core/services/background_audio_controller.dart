@@ -1,10 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show BindingBase, kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'garden_audio_engine.dart';
 import 'logger_service.dart';
-import 'soloud_garden_audio_engine.dart';
 
 /// Looping garden music.
 ///
@@ -32,7 +31,6 @@ class BackgroundAudioController {
   final GardenAudioEngine? _engine;
   final bool _isWeb;
 
-  GardenAudioEngine? _resolved;
   GardenAudioClip? _clip;
   GardenAudioVoice? _voice;
   bool _voicePaused = false;
@@ -91,7 +89,7 @@ class BackgroundAudioController {
     _enabled = false;
     _suspended = true;
     return _enqueue(() async {
-      final engine = _activeEngine();
+      final engine = _engine;
       final voice = _voice;
       final clip = _clip;
       _voice = null;
@@ -106,12 +104,6 @@ class BackgroundAudioController {
         await engine.disposeClip(clip);
       }
     });
-  }
-
-  GardenAudioEngine? _activeEngine() {
-    if (_engine != null) return _engine;
-    if (BindingBase.debugBindingType() == null) return null;
-    return _resolved ??= SoloudGardenAudioEngine();
   }
 
   Future<void> _enqueue(Future<void> Function() action) {
@@ -138,7 +130,7 @@ class BackgroundAudioController {
     if (!_loaded || !_enabled || _suspended) return;
     if (_isWeb && !_userInteracted) return;
 
-    final engine = _activeEngine();
+    final engine = _engine;
     final clip = _clip;
     if (engine == null || clip == null) return;
 
@@ -193,7 +185,7 @@ class BackgroundAudioController {
 
   Future<void> _ensureLoaded() async {
     if (_loaded || _loadFailed) return;
-    final engine = _activeEngine();
+    final engine = _engine;
     if (engine == null) {
       _loadFailed = true;
       return;
@@ -231,7 +223,7 @@ class BackgroundAudioController {
   }
 
   void _pauseVoice() {
-    final engine = _activeEngine();
+    final engine = _engine;
     final voice = _voice;
     if (engine == null || voice == null || _voicePaused) return;
     try {

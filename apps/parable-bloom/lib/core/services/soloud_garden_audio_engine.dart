@@ -5,40 +5,35 @@ import 'logger_service.dart';
 
 /// [flutter_soloud] adapter. One process-wide engine, many voices.
 ///
-/// Android attributes stay [AndroidAAudioAttributes.unmanaged] so
-/// [GardenAudioSession] keeps `USAGE_GAME`. The default (`mediaMusic`)
-/// would replace that on init.
+/// Android focus is configured separately by GardenAudioSession. SoLoud
+/// ignores the AAudio attribute override in low-latency mode.
 class SoloudGardenAudioEngine implements GardenAudioEngine {
   SoloudGardenAudioEngine({SoLoud? soloud})
       : _soloud = soloud ?? SoLoud.instance;
 
-  static Future<void>? _starting;
+  static Future<SoloudGardenAudioEngine?>? _starting;
 
   final SoLoud _soloud;
   final Map<GardenAudioClip, AudioSource> _sources = {};
   final Map<GardenAudioVoice, SoundHandle> _handles = {};
 
-  /// Safe to call more than once. A failed attempt is not cached.
-  ///
-  /// Call this after [GardenAudioSession.ensureConfigured] and before any
-  /// controller loads a clip. Screenshot mode skips it.
-  static Future<void> ensureInitialized() {
-    final existing = _starting;
-    if (existing != null) return existing;
-    final run = _init();
-    _starting = run;
-    return run;
+  /// Returns the shared mixer after startup, or null if native audio failed.
+  /// Concurrent callers share one attempt. A later call can retry a failure.
+  static Future<SoloudGardenAudioEngine?> ensureInitialized() {
+    return _starting ??= Future.microtask(_init);
   }
 
-  static Future<void> _init() async {
+  static Future<SoloudGardenAudioEngine?> _init() async {
     try {
-      if (SoLoud.instance.isInitialized) return;
-      await SoLoud.instance.init(
-        sampleRate: 44100,
-        channels: Channels.stereo,
-        lowLatency: true,
-        androidAAudioAttributes: AndroidAAudioAttributes.unmanaged,
-      );
+      if (!SoLoud.instance.isInitialized) {
+        await SoLoud.instance.init(
+          sampleRate: 44100,
+          channels: Channels.stereo,
+          lowLatency: true,
+          androidAAudioAttributes: AndroidAAudioAttributes.unmanaged,
+        );
+      }
+      return SoloudGardenAudioEngine();
     } catch (error, stack) {
       _starting = null;
       LoggerService.warn(
@@ -47,6 +42,7 @@ class SoloudGardenAudioEngine implements GardenAudioEngine {
         stackTrace: stack,
         tag: 'SoloudGardenAudioEngine',
       );
+      return null;
     }
   }
 

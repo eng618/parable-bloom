@@ -54,6 +54,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Restored music and sound effects in release builds. Both controllers now use the mixer initialized at startup, even when Flutter omits debug binding information.
+
 - Players can continue to the next module when the registry omits the parable entirely.
 
 - Missing level assets now fall back to Hive and Firestore. Registry 4.1 isolates the five-lesson, 72-module pack from older clients. Unfinished parables no longer open a blank challenge reward dialog.

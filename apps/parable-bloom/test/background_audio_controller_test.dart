@@ -1,10 +1,72 @@
 import 'dart:async';
 
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import 'package:flutter_test/flutter_test.dart';
+import "package:parable_bloom/core/providers/infrastructure_providers.dart";
+import "package:parable_bloom/core/providers/service_providers.dart";
+import "package:parable_bloom/core/providers/settings_providers.dart";
+import "package:parable_bloom/core/services/sfx_controller.dart";
 import 'package:parable_bloom/core/services/background_audio_controller.dart';
 import 'package:parable_bloom/core/services/garden_audio_engine.dart';
 
 void main() {
+  test("app providers start both channels without debug binding metadata",
+      () async {
+    // Use the same override as main(), with no widget binding installed.
+    final engine = _FakeEngine();
+    final container = ProviderContainer(overrides: [
+      gardenAudioEngineProvider.overrideWithValue(engine),
+    ]);
+    addTearDown(container.dispose);
+
+    container.read(backgroundAudioControllerProvider);
+    final sfx = container.read(sfxControllerProvider);
+    await sfx.ensureLoaded();
+    expect(engine.loads, contains(BackgroundAudioController.assetPath));
+    expect(engine.streams.where((stream) => stream), hasLength(1));
+    expect(engine.streams.where((stream) => !stream),
+        hasLength(GameSfx.values.length));
+    expect(engine.loopingPlays, 1);
+    expect(engine.protectedPlays, 1);
+    await sfx.playConfirm();
+    expect(engine.plays, 2);
+  });
+
+  test("saved mutes and independent audio toggles control the shared mixer",
+      () async {
+    final engine = _FakeEngine();
+    final container = ProviderContainer(overrides: [
+      gardenAudioEngineProvider.overrideWithValue(engine),
+    ]);
+    addTearDown(container.dispose);
+    final box = container.read(hiveBoxProvider);
+    await box.put("backgroundAudioEnabled", false);
+    await box.put("sfxEnabled", false);
+
+    final music = container.read(backgroundAudioControllerProvider);
+    final sfx = container.read(sfxControllerProvider);
+    await sfx.ensureLoaded();
+    await sfx.playMenuOpen();
+    expect(engine.plays, 0);
+
+    await container.read(sfxEnabledProvider.notifier).setEnabled(true);
+    await sfx.playMenuOpen();
+    expect(engine.plays, 1);
+    expect(engine.loopingPlays, 0);
+
+    await container
+        .read(backgroundAudioEnabledProvider.notifier)
+        .setEnabled(true);
+    await music.setSuspended(false);
+    expect(engine.loopingPlays, 1);
+    await container.read(sfxEnabledProvider.notifier).setEnabled(false);
+    await sfx.playMenuOpen();
+    expect(engine.plays, 2);
+    expect(engine.pauses, 0);
+    expect(box.get("backgroundAudioEnabled"), isTrue);
+    expect(box.get("sfxEnabled"), isFalse);
+  });
+
   test('web gesture during load still starts the loop', () async {
     final gate = _Gate();
     final engine = _FakeEngine(onLoad: () => gate.wait());
