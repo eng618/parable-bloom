@@ -1,3 +1,22 @@
+## 0.5.36 (2026-12-24)
+
+### 🚀 Features
+
+- add GitHub Actions workflow for automated marketing graphics and store screenshots ([cc90645](https://github.com/eng618/parable-bloom/commit/cc90645))
+- add Christmas season theme, update site gallery and copy, and refresh store assets ([22fd246](https://github.com/eng618/parable-bloom/commit/22fd246))
+
+### 🩹 Fixes
+
+- restore audio in release builds by injecting garden audio engine via provider ([cd5434a](https://github.com/eng618/parable-bloom/commit/cd5434a))
+
+### 💅 Refactors
+
+- synchronize celebration fireworks and journal auto-scroll animations ([5a85bd9](https://github.com/eng618/parable-bloom/commit/5a85bd9))
+
+### ❤️ Thank You
+
+- Eric N. Garcia @eng618
+
 ## 0.5.35 (2026-12-23)
 
 ### 🚀 Features
