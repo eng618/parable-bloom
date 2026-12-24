@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Marketing artwork
+
+Follow the [root graphics instructions](../../AGENTS.md#marketing-graphics-and-store-screenshots) and [CI guide](../../documentation/how-to/app-store-listings/templates/screenshot-plan.md). The full-size JPEGs in `public/screenshots/` also supply the Play listings. Preserve their filenames and 1080 × 2424 resolution. Use the manual Marketing graphics workflow for new captures. Avoid local Android builds, emulators and repeated CI checks.

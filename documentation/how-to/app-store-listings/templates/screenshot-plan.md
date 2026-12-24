@@ -2,13 +2,44 @@
 
 Updated 2026-12-23
 
+## Generate graphics in GitHub Actions
+
+After [the workflow](../../../../.github/workflows/marketing-graphics.yml) lands on the default branch, open [Actions → Marketing graphics](https://github.com/eng618/parable-bloom/actions/workflows/marketing-graphics.yml). Choose **Run workflow** and select the pushed branch containing the visuals you want. Local changes do not travel with the request.
+
+| Capture fresh Android screens | Use when | Inputs |
+| --- | --- | --- |
+| Off (default) | Updating a banner, listing text or release ZIP | Reviewed JPEGs in `apps/parable-bloom-site/public/screenshots/` |
+| On | Refreshing game screens after a UI, vine or seasonal change | A disposable Android emulator on the GitHub runner with seeded progress and dummy Firebase configuration |
+
+With GitHub CLI, run **one** of these commands from the repo. Replace `develop` with the desired pushed branch. A new dispatch cancels an in-progress graphics run on the same branch.
+
+```sh
+gh workflow run marketing-graphics.yml --ref develop -f capture=false
+gh workflow run marketing-graphics.yml --ref develop -f capture=true
+```
+
+Use the run link or GitHub completion notification. Once complete, download **marketing-graphics** from the run summary, or substitute the numeric run ID from the URL below.
+
+```sh
+gh run download RUN_ID -n marketing-graphics -D /tmp/parable-graphics-RUN_ID
+```
+
+The artifact expires after 14 days. Its paths start below `apps/`. Review the following files in the download directory.
+
+- `parable-bloom-site/public/screenshots/` contains the website JPEGs.
+- `parable-bloom/assets/images/` contains the standard and Christmas feature graphics.
+- `parable-bloom/build/` contains `play-garden.zip` and `play-christmas.zip`. Each has English metadata, a 1024 × 500 PNG and eight 1080 × 2424 JPEGs.
+
+Fresh runs also retain **android-captures** for seven days, including any PNGs saved before a failure. Inspect each scene against its filename. Check for system dialogs, faded transitions, the win card, the dark Journal and the Christmas details. The automated checks verify files and dimensions but cannot recognize scenes. Copy only reviewed JPEGs and graphics into the matching paths under `apps/` and inspect the diff. The workflow never commits, deploys or uploads to Google Play.
+
 ## Rebuild from reviewed screenshots
 
-The full-resolution JPEGs in `apps/parable-bloom-site/public/screenshots/` supply the website and both Play listings. With Pillow and the macOS system fonts installed, run these commands from the repository root. Neither requires Flutter, Gradle or an emulator.
+The full-resolution JPEGs in `apps/parable-bloom-site/public/screenshots/` supply the website and both Play listings. With Python 3 and Pillow installed, run these commands from the repository root. Neither requires Flutter, Gradle or an emulator. Linux CI uses the bundled Parable Display fonts. On macOS the script prefers Georgia and Arial when available.
 
 ```sh
 python3 scripts/make_feature_graphic.py --bundle
 python3 scripts/make_feature_graphic.py --christmas --bundle
+python3 scripts/check_marketing_graphics.py
 ```
 
 The scripts write 1024 × 500 graphics to `apps/parable-bloom/assets/images/` and `play-garden.zip` and `play-christmas.zip` to `apps/parable-bloom/build/`. Each archive contains the English listing, one graphic and eight full-size JPEGs.
@@ -17,9 +48,9 @@ The scripts write 1024 × 500 graphics to `apps/parable-bloom/assets/images/` an
 
 Both sets include daylight gameplay, home, level completion and the dark Journal. Garden adds both tutorials, dark home and dark completion. Christmas leads with Evergreen gameplay and Christmas home in both modes.
 
-## Refresh source captures
+## Review source captures
 
-On a separate Android development machine, use a dedicated emulator because screenshot mode seeds local progress and settings. Run `task release:android:screenshots` and review all 16 PNGs in `apps/parable-bloom/android/fastlane/screenshots/en-US/`. Check that each frame matches its name and has finished animating. Copy the reviewed PNGs into the same folder on the graphics machine. Run `python3 scripts/make_feature_graphic.py --site --device emulator_5554` to replace the JPEGs, substituting the source filename prefix. Inspect the gallery before rebuilding both bundles.
+The hosted Fastlane lane saves 16 PNGs. Raw artifact names omit the device prefix shown in the examples below. The gallery uses the dark tutorial for Ethereal and the dark Journal for Scripture.
 
 ### Screenshot 1 (Search Result / Core Value) — Home
 

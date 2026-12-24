@@ -1,0 +1,129 @@
+name: Marketing graphics
+
+on:
+  workflow_dispatch:
+    inputs:
+      capture:
+        description: Capture fresh Android screens before generating graphics
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  graphics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter for capture
+        if: inputs.capture
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Set up Java for Android
+        if: inputs.capture
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: zulu
+          java-version: '21'
+
+      - name: Install Fastlane for capture
+        if: inputs.capture
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+          working-directory: apps/parable-bloom/android
+
+      - name: Prepare disposable Android device and offline app configuration
+        if: inputs.capture
+        run: |
+          dart scripts/generate_dummy_firebase_options.dart
+          cd apps/parable-bloom || exit 1
+          flutter pub get
+          cat > android/app/google-services.json <<'JSON'
+          {
+            "project_info": {"project_number":"1234567890","project_id":"demo-parable-bloom"},
+            "client": [{
+              "client_info": {
+                "mobilesdk_app_id":"1:1234567890:android:0123456789abcdef",
+                "android_client_info":{"package_name":"com.garciaericn.parable_bloom"}
+              },
+              "api_key":[{"current_key":"dummy-api-key"}]
+            }],
+            "configuration_version":"1"
+          }
+          JSON
+          sudo chown "$USER" /dev/kvm
+          image='system-images;android-35;google_apis;x86_64'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'emulator' 'platform-tools' "$image"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name graphics --package "$image" --device pixel_7
+
+      - name: Capture Garden and Christmas on the hosted runner
+        if: inputs.capture
+        timeout-minutes: 25
+        working-directory: apps/parable-bloom/android
+        env:
+          ANDROID_SCREENSHOT_DEVICE_IDS: emulator-5554
+          FASTLANE_SKIP_UPDATE_CHECK: '1'
+        run: |
+          "$ANDROID_HOME/emulator/emulator" -avd graphics -port 5554 -no-window -no-audio \
+            -no-snapshot -no-boot-anim -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'adb -s emulator-5554 emu kill || true' EXIT
+          timeout 240 bash -c 'until adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 5; done' \
+            || { tail -50 "$RUNNER_TEMP/emulator.log"; exit 1; }
+          adb -s emulator-5554 shell wm size 1080x2424
+          adb -s emulator-5554 shell wm density 420
+          adb -s emulator-5554 shell input keyevent 82
+          bundle exec fastlane android screenshots
+
+      - name: Retain raw screenshots for review
+        if: always() && inputs.capture && !cancelled()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-captures
+          path: apps/parable-bloom/build/integration_test_screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Prepare graphics tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/graphics"
+          "$RUNNER_TEMP/graphics/bin/pip" install Pillow==13.0.0
+          echo "$RUNNER_TEMP/graphics/bin" >> "$GITHUB_PATH"
+
+      - name: Export fresh website screenshots
+        if: inputs.capture
+        run: python scripts/make_feature_graphic.py --site --bundle
+
+      - name: Package reviewed Garden screenshots
+        if: ${{ !inputs.capture }}
+        run: python scripts/make_feature_graphic.py --bundle
+
+      - name: Package Christmas and check both listings
+        run: |
+          python scripts/make_feature_graphic.py --christmas --bundle
+          python scripts/check_marketing_graphics.py
+
+      - name: Upload website images and Play listings for review
+        uses: actions/upload-artifact@v7
+        with:
+          name: marketing-graphics
+          retention-days: 14
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            apps/parable-bloom-site/public/screenshots/*.jpg
+            apps/parable-bloom/assets/images/feature-graphic*.png
+            apps/parable-bloom/build/play-*.zip

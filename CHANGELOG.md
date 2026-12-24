@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A manual GitHub Actions workflow packages Garden and Christmas listings from reviewed screenshots and optionally captures new Android screens on a hosted runner.
+
 - The marketing gallery and Google Play graphics now feature the painted garden vines and Christmas Evergreen. Store captures include Christmas home and gameplay in both light and dark modes.
 
 - Christmas Evergreen now features red cedar, pine sprigs, holly berries and a cranberry star on a gold-trimmed arrow.

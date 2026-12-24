@@ -287,7 +287,8 @@ platform :android do
       end
 
       screenshots = Dir[File.join(source_dir, '*.png')].sort
-      if screenshots.size < 16
+      raise drive_failed if drive_failed && ENV["GITHUB_ACTIONS"] == "true"
+      if screenshots.size != 16
         message = "Expected 16 screenshots in #{source_dir} for #{device_name}, found #{screenshots.size}"
         message = "#{message}. #{drive_failed.message}" if drive_failed
         UI.user_error!(message)

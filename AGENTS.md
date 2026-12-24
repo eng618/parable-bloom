@@ -44,6 +44,13 @@ Prefer root Task/Nx commands over ad-hoc commands:
 - `task flutter:get`, `task flutter:dev` (or `task flutter:serve:web`), `task flutter:test`, `task flutter:test:levels`, `task flutter:format`, `task flutter:analyze`
 - `task validate` for cross-project checks; `bunx nx run-many -t lint test build` for all projects.
 
+## Marketing graphics and store screenshots
+
+- Use the manual [Marketing graphics workflow](.github/workflows/marketing-graphics.yml) for CI. Follow the [capture and download instructions](documentation/how-to/app-store-listings/templates/screenshot-plan.md). GitHub runs the selected pushed ref, so local edits are invisible to CI.
+- Default to `capture=false` for banners, listing copy and ZIPs. Reuse the reviewed JPEGs in `apps/parable-bloom-site/public/screenshots/`. For new game visuals use `capture=true` on the hosted runner.
+- Keep Android builds, Gradle, Fastlane capture and emulators off the local machine for graphics work unless the user explicitly requests a local run. Lightweight Python exports and checks are fine.
+- For a requested run, dispatch once and share the run link. Avoid repeated status checks or log streaming. Monitor only when asked. Inspect the downloaded screenshots for the correct scene, season and brightness before replacing reviewed assets. Keep publishing separate.
+
 ## Testing focus
 
 - Level/solver: `apps/parable-bloom/test/level_validation_test.dart`; animation: `apps/parable-bloom/test/vine_animation_test.dart`.

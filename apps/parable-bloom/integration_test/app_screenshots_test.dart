@@ -67,9 +67,6 @@ Future<void> _captureStoreListingScreenshots(
     await app.main();
     // Use bounded pumping instead of pumpAndSettle because Flame keeps ticking.
     await _pumpFor(tester, const Duration(seconds: 6));
-  } else {
-    appRouter.go('/');
-    await _pumpFor(tester, const Duration(seconds: 2));
   }
 
   final playButton = find.textContaining('Play Level');
@@ -95,7 +92,8 @@ Future<void> _captureStoreListingScreenshots(
   await _takeScreenshot(tester, '01_home_$suffix');
 
   // ── Scene 2: Gameplay ──
-  await tester.tap(playButton);
+  // Direct routes avoid stale tooltip pointer handlers across scene changes.
+  appRouter.go("/game");
   await tester.pump();
   await _waitForLevelLoaded(tester);
 
@@ -107,7 +105,10 @@ Future<void> _captureStoreListingScreenshots(
   await _prepareZoomedOutGameplayShot(tester);
   await _takeScreenshot(tester, '02_gameplay_$suffix');
 
-  if (christmas) return;
+  if (christmas) {
+    await _navigateToHome(tester);
+    return;
+  }
 
   // ── Scene 3: Win ──
   final gameScreen = find.byType(GameScreen);
@@ -137,7 +138,7 @@ Future<void> _captureStoreListingScreenshots(
   final journalButton = find.text('Journal');
   expect(journalButton, findsOneWidget);
 
-  await tester.tap(journalButton);
+  appRouter.go("/journal");
   await tester.pump();
   await _pumpFor(tester, const Duration(seconds: 3));
 
@@ -150,7 +151,7 @@ Future<void> _captureStoreListingScreenshots(
 
   final settingsButton = find.text('Settings');
   expect(settingsButton, findsOneWidget);
-  await tester.tap(settingsButton);
+  appRouter.go("/settings");
   await tester.pump();
   await _pumpFor(tester, const Duration(seconds: 2));
 
@@ -167,6 +168,7 @@ Future<void> _captureStoreListingScreenshots(
   await _pumpFor(tester, const Duration(seconds: 3));
 
   await _takeScreenshot(tester, '06_tutorial_$suffix');
+  await _navigateToHome(tester);
 }
 
 Future<void> _takeScreenshot(WidgetTester tester, String name) async {
@@ -180,7 +182,7 @@ Future<void> _takeScreenshot(WidgetTester tester, String name) async {
   //
   // Hold until that capture finishes so the next scene is not grabbed
   // by a screencap that is still catching up.
-  debugPrint('SCREENSHOT_READY $name');
+  debugPrintSynchronously("SCREENSHOT_READY $name");
   await _pumpFor(tester, const Duration(seconds: 3));
 }
 
@@ -238,7 +240,13 @@ Future<void> _seedMidGameplayVines(WidgetTester tester) async {
 }
 
 Future<void> _navigateToHome(WidgetTester tester) async {
-  appRouter.go('/');
+  // Detach before Flame removes the game during widget tree finalization.
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(Navigator).first),
+    listen: false,
+  );
+  container.read(gameInstanceProvider.notifier).setGame(null);
+  appRouter.go("/");
   await tester.pump();
   await _pumpFor(tester, const Duration(seconds: 1));
 }

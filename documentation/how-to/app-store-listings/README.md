@@ -4,6 +4,8 @@ This directory contains all the documentation, templates, and guidelines needed 
 
 Keeping these documents up to date ensures a smooth submission process, high-quality store presence, and better App Store Optimization (ASO).
 
+Use the [Marketing graphics workflow](templates/screenshot-plan.md#generate-graphics-in-github-actions) to build both Google Play packages or capture new Android screenshots on a hosted runner.
+
 ## Directory Overview
 
 - **[metadata.md](metadata.md)**: Guidelines for text-based fields like names, subtitles, descriptions, and keywords.

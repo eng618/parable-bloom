@@ -43,9 +43,16 @@ TAGLINE_SLATE = (46, 59, 51)
 SUBLINE_SAGE = (61, 92, 72)
 WHITE = (255, 255, 255)
 
-GEORGIA_BOLD = "/System/Library/Fonts/Supplemental/Georgia Bold.ttf"
-ARIAL = "/System/Library/Fonts/Supplemental/Arial.ttf"
-ARIAL_BOLD = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+# GitHub's Linux runners use the game's bundled display typeface.
+FONTS = REPO_ROOT / "apps/parable-bloom/assets/fonts"
+SYSTEM_FONTS = Path("/System/Library/Fonts/Supplemental")
+
+
+def listing_font(system_name: str, weight: str, size: int) -> ImageFont.FreeTypeFont:
+    font = SYSTEM_FONTS / system_name
+    if not font.is_file():
+        font = FONTS / f"ParableDisplay-{weight}.ttf"
+    return ImageFont.truetype(str(font), size)
 
 
 def luminance(rgb: tuple[int, int, int]) -> float:
@@ -198,13 +205,13 @@ def main() -> int:
     edge.line([(724, 30), (724, 470)], fill=WHITE + (230,), width=5)
 
     # --- Title block (stacked serif, center-left) ---
-    title_font = ImageFont.truetype(GEORGIA_BOLD, 76)
+    title_font = listing_font("Georgia Bold.ttf", "Bold", 76)
     draw_text_with_halo(canvas, (378, 84), "Parable", title_font, TITLE_GREEN)
     draw_text_with_halo(canvas, (378, 168), "Bloom", title_font, TITLE_GREEN)
-    tag_font = ImageFont.truetype(ARIAL, 30)
+    tag_font = listing_font("Arial.ttf", "Regular", 30)
     tagline = "Christmas Evergreen" if args.christmas else "Find peace in puzzles."
     draw_text_with_halo(canvas, (382, 272), tagline, tag_font, TAGLINE_SLATE)
-    sub_font = ImageFont.truetype(ARIAL_BOLD, 22)
+    sub_font = listing_font("Arial Bold.ttf", "Bold", 22)
     subtitle = "Pine, holly and starlight" if args.christmas else "504 offline puzzles"
     color = (132, 42, 42) if args.christmas else SUBLINE_SAGE
     draw_text_with_halo(canvas, (382, 322), subtitle, sub_font, color)
