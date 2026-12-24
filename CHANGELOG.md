@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Water-drop fireworks launch as the last vine leaves, giving the ripples time to spread before the Level Complete card appears.
+- View in Journal scrolls more gently to the unlocked passage and pauses before opening it. Manual browsing takes over, and reduced motion skips the guided scroll and pauses.
+
 - The Level Complete card now has smaller botanical ornaments, taller buttons and scrollable content on short screens.
 
 - After a blocked move, illustrated vines keep their grain, foliage and engraved arrows. Faded bark, dried leaves and copper arrowheads mark the previous attempt.

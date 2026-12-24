@@ -5,6 +5,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../game/application/providers/progress_providers.dart";
 import "../../../game/domain/entities/game_progress.dart";
+import "../../../../core/constants/animation_timing.dart";
 import "../../../../core/providers/service_providers.dart";
 import "../../../../core/providers/settings_providers.dart";
 import "../../../../core/widgets/constrained_page.dart";
@@ -29,6 +30,7 @@ class JournalScreen extends ConsumerStatefulWidget {
 class _JournalScreenState extends ConsumerState<JournalScreen> {
   bool _loggedOpen = false;
   bool _deepLinkHandled = false;
+  bool _autoOpenCancelled = false;
   late final ScrollController _scrollController;
 
   /// Maps unlocked passage ids to their [GlobalKey] so deep-link scrolling
@@ -54,6 +56,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   }
 
   void _openEntry(BuildContext context, JournalPassage passage) {
+    _autoOpenCancelled = true;
     unawaited(ref.read(sfxControllerProvider).playMenuOpen());
     showModalBottomSheet<void>(
       context: context,
@@ -92,22 +95,32 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     final passage = _findPassage(themes, widget.initialPassageId!);
     if (passage == null || !isUnlocked(passage)) return;
 
-    final key = _entryKeys[passage.id];
-    if (key == null || key.currentContext == null) {
-      // Entry hasn't rendered yet — open the sheet without scrolling.
-      if (!mounted) return;
-      _openEntry(context, passage);
-      return;
-    }
-
-    await Scrollable.ensureVisible(
-      key.currentContext!,
-      duration: const Duration(milliseconds: 700),
-      curve: Curves.easeInOut,
-    );
     if (!mounted) return;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (!reduceMotion) {
+      await Future<void>.delayed(AnimationTiming.journalArrival);
+    }
+    if (!_canAutoOpen) return;
+
+    final target = _entryKeys[passage.id]?.currentContext;
+    if (target != null && target.mounted) {
+      await Scrollable.ensureVisible(
+        target,
+        alignment: 0.32,
+        duration: reduceMotion ? Duration.zero : AnimationTiming.journalScroll,
+        curve: Curves.easeInOutSine,
+      );
+      if (!_canAutoOpen) return;
+      if (!reduceMotion) {
+        await Future<void>.delayed(AnimationTiming.journalSettle);
+      }
+    }
+    if (!mounted || !_canAutoOpen) return;
     _openEntry(context, passage);
   }
+
+  bool get _canAutoOpen =>
+      mounted && !_autoOpenCancelled && ModalRoute.isCurrentOf(context) == true;
 
   @override
   Widget build(BuildContext context) {
@@ -208,7 +221,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               final totalPassages =
                   themes.fold<int>(0, (sum, t) => sum + t.passages.length);
 
-              return SingleChildScrollView(
+              final list = SingleChildScrollView(
                 controller: _scrollController,
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
                 child: Column(
@@ -279,6 +292,14 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                     }),
                   ],
                 ),
+              );
+              return NotificationListener<UserScrollNotification>(
+                onNotification: (_) {
+                  // A player browsing manually takes over the guided scroll.
+                  _autoOpenCancelled = true;
+                  return false;
+                },
+                child: list,
               );
             },
           ),

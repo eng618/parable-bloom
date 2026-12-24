@@ -433,10 +433,21 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     // The last vine is already leaving. Pull the camera out now, in
     // parallel with saving the clear, so the empty grid opens up while
     // that vine is still on screen.
-    Future<void> frameBoard = Future<void>.value();
+    final Future<void> frameBoard;
+    final preview = Future<void>.delayed(AnimationTiming.celebrationPreview);
     try {
+      // Start the preview and camera together. A centered board or a pinch
+      // can finish the camera immediately, before the first drop lands.
       frameBoard =
           container.read(cameraStateProvider.notifier).frameEntireBoard();
+      final game = _game;
+      if (game != null) {
+        spawnCelebrationEffect(
+          game: game,
+          effect: container.read(celebrationEffectProvider),
+          isDark: Theme.of(context).brightness == Brightness.dark,
+        );
+      }
     } on StateError {
       return;
     }
@@ -517,27 +528,27 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       }
     }
 
-    // The clear is already saved. Keep the board open until the last vine
-    // has left and the empty grid is framed, then give the line and the
-    // celebration their own beat.
+    // Keep the ripples unobstructed until the final vine and camera settle.
     await waitUntilVinesSettled(
       isAlive: () => _refAlive && !_homeExitRequested,
       isAnimating: () => container.read(anyVineAnimatingProvider),
     );
     if (!mounted || !context.mounted || _homeExitRequested) return;
 
-    await frameBoard;
+    await Future.wait([frameBoard, preview]);
+    if (!mounted || !context.mounted || _homeExitRequested) return;
+    await Future<void>.delayed(AnimationTiming.levelCompleteBreath);
     if (!mounted || !context.mounted || _homeExitRequested) return;
     try {
       // Restart clears this. A pinch only resolves the camera future, and
       // the card should still appear.
-      if (!container.read(levelCompleteProvider)) return;
+      if (!container.read(levelCompleteProvider)) {
+        _game?.clearCelebrationEffects();
+        return;
+      }
     } on StateError {
       return;
     }
-
-    await Future.delayed(AnimationTiming.levelCompleteBreath);
-    if (!mounted || !context.mounted || _homeExitRequested) return;
 
     setState(() {
       _levelCompleteFade = AnimationTiming.levelCompleteFadeIn;
@@ -554,14 +565,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     setState(() => _levelCompleteOpacity = 1);
     try {
       unawaited(container.read(sfxControllerProvider).playLevelComplete());
-      final game = _game;
-      if (game != null) {
-        spawnCelebrationEffect(
-          game: game,
-          effect: container.read(celebrationEffectProvider),
-          isDark: Theme.of(context).brightness == Brightness.dark,
-        );
-      }
     } on StateError {
       return;
     }

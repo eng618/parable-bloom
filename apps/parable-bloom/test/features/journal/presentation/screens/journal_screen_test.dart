@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import "package:parable_bloom/core/constants/animation_timing.dart";
+import "package:parable_bloom/features/journal/presentation/widgets/journal_entry_sheet.dart";
 import 'package:parable_bloom/core/providers/service_providers.dart';
 import 'package:parable_bloom/core/services/analytics_service.dart';
 import 'package:parable_bloom/core/services/scripture_service.dart';
@@ -58,22 +60,120 @@ void main() {
     ),
   ];
 
-  Widget createJournalScreen({required GameProgress progress}) {
+  Widget createJournalScreen({
+    required GameProgress progress,
+    String? entry,
+    bool reduceMotion = false,
+    List<JournalTheme>? themes,
+  }) {
     return ProviderScope(
       overrides: [
         analyticsServiceProvider.overrideWithValue(_FakeAnalyticsService()),
         scriptureServiceProvider.overrideWithValue(_FakeScriptureService()),
         gameProgressProvider
             .overrideWith(() => _FakeProgressNotifier(progress)),
-        journalThemesProvider.overrideWithValue(AsyncValue.data(testThemes)),
+        journalThemesProvider
+            .overrideWithValue(AsyncValue.data(themes ?? testThemes)),
       ],
-      child: const MaterialApp(
-        home: JournalScreen(),
+      child: MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(
+              disableAnimations: reduceMotion, size: const Size(800, 600)),
+          child: JournalScreen(initialPassageId: entry),
+        ),
       ),
     );
   }
 
   group('JournalScreen Widget Tests', () {
+    testWidgets("View in Journal arrives, scrolls, then pauses at the passage",
+        (tester) async {
+      final passages = List.generate(
+          12,
+          (i) => JournalPassage(
+                id: "p$i",
+                themeId: "faith",
+                title: "Entry $i",
+                reference: "Luke 8:${i + 1}",
+                type: "parable",
+                triggerLevel: "lvl_m01_01",
+                reflectionPrompts: const [],
+              ));
+      await tester.pumpWidget(createJournalScreen(
+        progress: GameProgress.initial().copyWith(
+          unlockedScriptureIds: passages.map((p) => p.id).toSet(),
+        ),
+        entry: "Luke 8:10",
+        themes: [
+          JournalTheme(
+              id: "faith",
+              name: "Faith",
+              description: "",
+              icon: "spa",
+              passages: passages)
+        ],
+      ));
+      final scroll =
+          tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+      expect(scroll.pixels, 0);
+      await tester.pump(AnimationTiming.journalArrival);
+      await tester.pump(AnimationTiming.journalScroll ~/ 2);
+      final halfway = scroll.pixels;
+      expect(halfway, greaterThan(0));
+      await tester.pump(AnimationTiming.journalScroll ~/ 2);
+      // Let the scroll activity finish on the next display frame.
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(scroll.pixels, greaterThan(halfway));
+      await tester.pump(AnimationTiming.journalSettle ~/ 2);
+      expect(find.byType(JournalEntrySheet), findsNothing);
+      await tester.pump(AnimationTiming.journalSettle ~/ 2);
+      await tester.pumpAndSettle();
+      expect(find.byType(JournalEntrySheet), findsOneWidget);
+      expect(find.text("Entry 9"), findsWidgets);
+    });
+
+    testWidgets("Tapping a passage cancels the pending automatic sheet",
+        (tester) async {
+      await tester.pumpWidget(createJournalScreen(
+        progress:
+            GameProgress.initial().copyWith(unlockedScriptureIds: {"faith_1"}),
+        entry: "faith_1",
+      ));
+      await tester.tap(find.text("Faith in Action"));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
+      expect(
+          find.byType(JournalEntrySheet, skipOffstage: false), findsOneWidget);
+      Navigator.of(tester.element(find.byType(JournalEntrySheet))).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(JournalEntrySheet), findsNothing);
+    });
+
+    testWidgets("Reduced motion skips the guided delays", (tester) async {
+      await tester.pumpWidget(createJournalScreen(
+        progress:
+            GameProgress.initial().copyWith(unlockedScriptureIds: {"faith_1"}),
+        entry: "faith_1",
+        reduceMotion: true,
+      ));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(JournalEntrySheet), findsOneWidget);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets("Leaving during arrival cancels the reading sheet",
+        (tester) async {
+      await tester.pumpWidget(createJournalScreen(
+        progress:
+            GameProgress.initial().copyWith(unlockedScriptureIds: {"faith_1"}),
+        entry: "faith_1",
+      ));
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(AnimationTiming.journalArrival);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('Renders scrapbook with chapter divider', (tester) async {
       final progress = GameProgress.initial();
 

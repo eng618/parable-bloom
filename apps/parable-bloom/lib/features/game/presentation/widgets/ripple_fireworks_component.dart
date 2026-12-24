@@ -47,8 +47,9 @@ class RippleFireworksComponent extends Component
       final tx = _rng.nextDouble() * (size.x - 2 * padX) + padX;
       final ty = _rng.nextDouble() * (size.y - 2 * padY) + padY;
 
-      // Launch time staggered across duration
-      final launch = _rng.nextDouble() * (duration * 0.8);
+      // Give each drop its own slot so a random cluster cannot leave the
+      // camera pull-back empty. Keep the impact positions and travel varied.
+      final launch = AnimationTiming.fireworkLaunchSeconds(i, count, duration);
       // Travel time subtle and quick
       final travel = AnimationTiming.fireworkTravelBaseSeconds +
           _rng.nextDouble() * AnimationTiming.fireworkTravelSpanSeconds;
@@ -67,8 +68,7 @@ class RippleFireworksComponent extends Component
         target: Vector2(tx, ty),
         rippleRadius: radius,
       );
-    })
-      ..sort((a, b) => a.launchTime.compareTo(b.launchTime));
+    });
   }
 
   @override

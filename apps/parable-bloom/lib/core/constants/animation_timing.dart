@@ -50,8 +50,7 @@ class AnimationTiming {
   /// Tap ripple ring lifespan.
   static const double tapEffectSeconds = 0.4;
 
-  /// Pond-ripple celebration. Matches [levelCompleteReadHold] so the rings
-  /// finish as the encouraging line finishes, not on the next board.
+  /// Pond ripples start with the pull-back and fade during the win card.
   static const double pondRippleSeconds = 3.2;
 
   /// Impact ripple lifespan for celebration fireworks.
@@ -59,6 +58,10 @@ class AnimationTiming {
 
   /// Celebration fireworks coordinator lifespan (total launch span).
   static const double celebrationSpanSeconds = 1.6;
+
+  /// Even launch slots leave the last fifth of the span for impacts.
+  static double fireworkLaunchSeconds(int index, int count, double span) =>
+      index * (span * 0.8) / count;
 
   /// Firework travel time range (base + random span).
   static const double fireworkTravelBaseSeconds = 0.30;
@@ -75,6 +78,14 @@ class AnimationTiming {
   /// Pause so the player registers the camera move before auto-clearing.
   static const Duration autoClearPause = Duration(milliseconds: 200);
 
+  /// Minimum time for the opening drops, even if the camera is already fit.
+  static const Duration celebrationPreview = Duration(milliseconds: 1200);
+
+  /// Let the Journal route arrive before moving its contents.
+  static const Duration journalArrival = Duration(milliseconds: 300);
+  static const Duration journalScroll = Duration(milliseconds: 1050);
+  static const Duration journalSettle = Duration(milliseconds: 350);
+
   /// Empty garden between the last vine leaving and the win card.
   static const Duration levelCompleteBreath = Duration(milliseconds: 350);
 
@@ -84,8 +95,7 @@ class AnimationTiming {
   /// Card fade out. The next board is already underneath.
   static const Duration levelCompleteFadeOut = Duration(milliseconds: 450);
 
-  /// How long the encouraging line stays fully visible. Pond ripples and
-  /// fireworks are budgeted to finish inside this hold.
+  /// How long the encouraging line stays fully visible.
   static const Duration levelCompleteReadHold = Duration(milliseconds: 3200);
 
   static double get levelCompleteReadHoldSeconds =>

@@ -1,7 +1,7 @@
 ---
 title: 'Parable Bloom - Level System Reference'
-version: '3.2'
-last_updated: '2026-12-23'
+version: '3.3'
+last_updated: '2026-12-24'
 status: 'Active'
 type: 'Technical Reference'
 ---
@@ -176,6 +176,12 @@ The original `modules` document remains available to older builds. The
 `parable` field can be omitted or set to `null` until authored. A title
 alone does not trigger a parable dialog. Modules without scripture, content
 or reflection advance normally unless the player unlocks a separate scripture.
+
+**View in Journal** finds the unlocked passage by ID or Scripture reference.
+The Journal waits 300 ms for the page to appear, scrolls for up to 1.05 s,
+then holds the passage in view for 350 ms before opening its reading sheet.
+Manual scrolling or opening another entry cancels the automatic opening.
+Reduced motion skips the guided animation and pauses.
 
 ```json
 {

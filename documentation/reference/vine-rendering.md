@@ -4,7 +4,7 @@ Reference for how binds (vines) are rendered and animated. The rail renderer
 replaces the legacy per-frame Path painter; both remain reachable through the
 `vineRenderModeProvider` flag (`rail` | `legacy`) for A/B regression.
 
-Updated 2026-12-23 for illustrated withered vines.
+Updated 2026-12-24 for celebration timing.
 
 ## Why a redesign
 
@@ -151,12 +151,14 @@ The rail remains opaque until the tail leaves the viewport.
   1.2s) so the whole empty grid is visible and clear of the header. That
   vine's exit is the farther of the live viewport and that framed view, so
   the pull-back does not remove it while it is still on screen. The
-  level-complete card waits until the vine has left and the board is
-  framed, holds a short breath on the empty garden, then fades in. The
+  celebration starts with the camera. Eight drops launch 160 ms apart
+  starting immediately. The first four land within about 1.1 seconds.
+  The card waits for the vine to leave, the camera to settle and at least
+  1.2 seconds of visible celebration, even on an already centered board.
+  These run in parallel. After a 350 ms pause, the card fades in and the
   encouraging line stays up for `levelCompleteReadHold` (3.2s). Continue
   skips the rest of that hold and takes the same next step the timer
-  would. Pond ripples and fireworks are budgeted to finish inside that
-  hold. The next board loads under the card, celebration components are
+  would. The next board loads under the card, celebration components are
   removed, and the card fades out onto the new level. Lessons skip the
   card and wait out the effect lifetime instead.
 - **Empty view**: when a slide or wiggle finishes and no vine remains in the
