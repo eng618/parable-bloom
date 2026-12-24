@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The marketing gallery and Google Play graphics now feature the painted garden vines and Christmas Evergreen. Store captures include Christmas home and gameplay in both light and dark modes.
+
 - Christmas Evergreen now features red cedar, pine sprigs, holly berries and a cranberry star on a gold-trimmed arrow.
 - Ethereal now pairs a moonlit blue shaft with silver leaves, white moonflowers and a pearl arrow engraved with a teal star.
 

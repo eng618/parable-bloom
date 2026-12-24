@@ -6,7 +6,7 @@ brand palette, circular branded-icon hero on the left, stacked serif title +
 tagline center, full-height gameplay screenshot bleeding off the right edge.
 
 Usage:
-    python3 scripts/make_feature_graphic.py [--out PATH] [--preview-only]
+    python3 scripts/make_feature_graphic.py [--out PATH] [--christmas] [--site] [--bundle]
 
 Outputs:
     apps/parable-bloom/assets/images/feature-graphic-1024x500.png
@@ -17,15 +17,15 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from zipfile import ZipFile
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ART = REPO_ROOT / "apps/parable-bloom/assets/art/app_icon_branded.png"
-SCREENSHOT = (
+CAPTURES = (
     REPO_ROOT
     / "apps/parable-bloom/android/fastlane/screenshots/en-US"
-    / "emulator_5554_02_gameplay_light.png"
 )
 DEFAULT_OUT = (
     REPO_ROOT
@@ -40,7 +40,7 @@ BG_BOTTOM = (214, 228, 203)
 BLOB = (183, 205, 168)
 TITLE_GREEN = (16, 96, 58)
 TAGLINE_SLATE = (46, 59, 51)
-SUBLINE_SAGE = (91, 122, 99)
+SUBLINE_SAGE = (61, 92, 72)
 WHITE = (255, 255, 255)
 
 GEORGIA_BOLD = "/System/Library/Fonts/Supplemental/Georgia Bold.ttf"
@@ -121,10 +121,43 @@ def draw_text_with_halo(base: Image.Image, pos: tuple[int, int], text: str,
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(DEFAULT_OUT))
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--christmas", action="store_true")
+    ap.add_argument("--bundle", action="store_true", help="Package an eight-shot Play listing")
+    ap.add_argument("--site", action="store_true", help="Also export the website gallery")
+    ap.add_argument("--device", default="emulator_5554", help="Fastlane filename prefix")
     args = ap.parse_args()
 
-    for path in (ART, SCREENSHOT):
+    # The reviewed JPEGs are also the release masters. Only --site reads
+    # raw device captures, so rebuilding the listings requires no emulator.
+    gallery = {
+        "home-welcome": "01_home_light",
+        "home-dark": "01_home_dark",
+        "gameplay-garden": "02_gameplay_light",
+        "gameplay-ethereal": "06_tutorial_dark",
+        "gameplay-tutorial": "06_tutorial_light",
+        "level-complete": "03_win_light",
+        "level-complete-dark": "03_win_dark",
+        "journal": "04_journal_dark",
+        "christmas-home": "01_home_christmas_light",
+        "christmas-home-dark": "01_home_christmas_dark",
+        "christmas-day": "02_gameplay_christmas_light",
+        "christmas-evergreen": "02_gameplay_christmas_dark",
+    }
+    site = REPO_ROOT / "apps/parable-bloom-site/public/screenshots"
+    if args.site:
+        for name, scene in gallery.items():
+            source = CAPTURES / f"{args.device}_{scene}.png"
+            with Image.open(source) as frame:
+                frame.convert("RGB").save(site / f"{name}.jpg", quality=94, optimize=True)
+
+    scenes = ["gameplay-garden", "home-welcome", "level-complete", "journal"]
+    if args.christmas:
+        scenes = ["christmas-evergreen", "christmas-home", "christmas-day", "christmas-home-dark"] + scenes
+    else:
+        scenes += ["gameplay-ethereal", "home-dark", "level-complete-dark", "gameplay-tutorial"]
+    screenshot = site / f"{scenes[0]}.jpg"
+    for path in (ART, screenshot):
         if not path.exists():
             print(f"missing input: {path}", file=sys.stderr)
             return 1
@@ -148,11 +181,11 @@ def main() -> int:
     ring.ellipse([60, 110, 60 + 280, 110 + 280], outline=WHITE + (200,), width=5)
 
     # --- Screenshot card: full-height, bleeds off right edge ---
-    shot = Image.open(SCREENSHOT).convert("RGB")
+    shot = Image.open(screenshot).convert("RGB")
     sw, sh = shot.size
     target_ratio = 300 / 500
     crop_h = int(sw / target_ratio)
-    crop_y = min(120, max(0, sh - crop_h))  # bias toward top (header + grid)
+    crop_y = (sh - crop_h) // 2
     shot = shot.crop((0, crop_y, sw, crop_y + crop_h)).resize((300, 500), Image.LANCZOS)
     shot = round_left_corners(shot, 30)
     card_shadow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
@@ -169,9 +202,12 @@ def main() -> int:
     draw_text_with_halo(canvas, (378, 84), "Parable", title_font, TITLE_GREEN)
     draw_text_with_halo(canvas, (378, 168), "Bloom", title_font, TITLE_GREEN)
     tag_font = ImageFont.truetype(ARIAL, 30)
-    draw_text_with_halo(canvas, (382, 272), "Find peace in puzzles.", tag_font, TAGLINE_SLATE)
+    tagline = "Christmas Evergreen" if args.christmas else "Find peace in puzzles."
+    draw_text_with_halo(canvas, (382, 272), tagline, tag_font, TAGLINE_SLATE)
     sub_font = ImageFont.truetype(ARIAL_BOLD, 22)
-    draw_text_with_halo(canvas, (382, 322), "105 levels  •  Offline  •  No ads", sub_font, SUBLINE_SAGE)
+    subtitle = "Pine, holly and starlight" if args.christmas else "504 offline puzzles"
+    color = (132, 42, 42) if args.christmas else SUBLINE_SAGE
+    draw_text_with_halo(canvas, (382, 322), subtitle, sub_font, color)
 
     # --- Contrast self-check (title green vs nearby background, off-glyph) ---
     flat = canvas.convert("RGB")
@@ -191,10 +227,25 @@ def main() -> int:
         print("contrast check FAILED", file=sys.stderr)
         return 1
 
-    out = Path(args.out)
+    out = args.out or (
+        DEFAULT_OUT.with_name("feature-graphic-christmas-1024x500.png")
+        if args.christmas else DEFAULT_OUT
+    )
     out.parent.mkdir(parents=True, exist_ok=True)
     flat.save(out, "PNG", optimize=True)
     print(f"wrote {out} ({out.stat().st_size // 1024} KB)")
+    if args.bundle:
+        app = REPO_ROOT / "apps/parable-bloom"
+        season = "christmas" if args.christmas else "garden"
+        archive = app / f"build/play-{season}.zip"
+        archive.parent.mkdir(parents=True, exist_ok=True)
+        with ZipFile(archive, "w") as bundle:
+            for copy in (app / "android/fastlane/metadata/en-US").glob("*.txt"):
+                bundle.write(copy, copy.name)
+            bundle.write(out, "images/featureGraphic.png")
+            for index, scene in enumerate(scenes, 1):
+                bundle.write(site / f"{scene}.jpg", f"images/phoneScreenshots/{index}_{scene}.jpg")
+        print(f"wrote {archive}")
     return 0
 
 

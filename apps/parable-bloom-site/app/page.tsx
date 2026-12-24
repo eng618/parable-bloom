@@ -7,12 +7,11 @@ import DesignSystemCard from '@/components/design-system-card';
 import LeafDivider from '@/components/leaf-divider';
 import PhoneShot from '@/components/phone-shot';
 import Reveal from '@/components/reveal';
-import { playStoreUrl, playUrl, siteJsonLd } from '@/lib/site';
+import { playStoreUrl, playUrl, siteDescription, siteJsonLd } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: { absolute: 'Parable Bloom' },
-  description:
-    'A calm Christ-centered arrow puzzle. Clear 500+ garden levels by sliding vines, then meet Scripture and reflection along the way.',
+  description: siteDescription,
   alternates: { canonical: '/' },
 };
 
@@ -45,26 +44,26 @@ const platforms = [
 
 const gallery = [
   {
-    src: '/screenshots/home-welcome.jpg',
-    alt: 'Parable Bloom home screen with wooden cross and Play Level button',
-    caption: 'Home',
+    src: '/screenshots/gameplay-garden.jpg',
+    alt: 'Illuminated Garden puzzle with wooden vines and ivory arrowheads',
+    caption: 'Illuminated Garden',
     objectPosition: 'center',
   },
   {
-    src: '/screenshots/gameplay-tutorial.jpg',
-    alt: 'Tutorial puzzle teaching tap-to-slide vine controls',
-    caption: 'Play',
+    src: '/screenshots/gameplay-ethereal.jpg',
+    alt: 'A glowing Ethereal vine in the moonlit tutorial',
+    caption: 'Ethereal',
     objectPosition: 'center',
   },
   {
     src: '/screenshots/level-complete.jpg',
-    alt: 'Level complete parchment card with encouraging message',
-    caption: 'Bloom',
+    alt: 'Level Complete artwork and Continue button',
+    caption: 'Level complete',
     objectPosition: 'center',
   },
   {
     src: '/screenshots/journal.jpg',
-    alt: 'Scripture journal with NET passages unlocked by progress',
+    alt: 'Moonlit Scripture journal with unlocked passages',
     caption: 'Journal',
     objectPosition: 'top',
   },
@@ -76,8 +75,8 @@ const features = [
     body: 'Clear each garden board by sliding free vines off the grid — intuitive in minutes, rich for hundreds of levels.',
   },
   {
-    title: '500+ garden puzzles',
-    body: 'Twenty-four modules from Seedling onward, plus five guided lessons that grow into fuller vine density.',
+    title: '504 puzzles offline',
+    body: 'Start with five guided lessons, then explore 24 garden modules at your own pace.',
   },
   {
     title: 'Scripture along the way',
@@ -156,8 +155,8 @@ export default function HomePage() {
         <Reveal>
           <h2 className="font-display text-text-primary text-2xl font-semibold sm:text-3xl">Inside the garden</h2>
           <p className="text-text-secondary mt-2 max-w-xl text-base">
-            Home, puzzles, level blooms, and a Scripture journal — one calm visual language from first open to next-day
-            welcome-back.
+            Follow the ivory arrows by day or try glowing Ethereal vines at night. Clear a board, then visit your
+            Journal to read the passages you’ve unlocked.
           </p>
           <LeafDivider />
         </Reveal>
@@ -172,6 +171,36 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      <Reveal
+        as="section"
+        className="grid items-center gap-8 overflow-hidden rounded-3xl bg-[#1b4332] px-5 py-9 text-[#fbf8f1] sm:px-10 md:grid-cols-2 lg:px-16"
+      >
+        <div className="max-w-md">
+          <Image src="/art/christmas-divider.png" alt="" width={136} height={37} className="mb-5 h-auto" />
+          <h2 className="font-display text-3xl font-semibold sm:text-4xl">Christmas in the garden</h2>
+          <p className="mt-4 leading-relaxed">
+            Look for holly berries among the pine needles. In the Christmas garden, each Evergreen vine ends in a
+            gold-trimmed arrow marked with a cranberry star.
+          </p>
+          <p className="mt-4 leading-relaxed text-[#f1dbac]">
+            Choose Christmas under Settings → Appearance → Season, or leave it on Automatic from December 1 through
+            January 6.
+          </p>
+        </div>
+        <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-3 sm:gap-5">
+          <PhoneShot
+            src="/screenshots/christmas-home.jpg"
+            alt="Christmas home screen framed with evergreen branches"
+            className="mb-8 self-start"
+          />
+          <PhoneShot
+            src="/screenshots/christmas-evergreen.jpg"
+            alt="Evergreen vines on a moonlit Christmas puzzle board"
+            className="mt-8 self-start"
+          />
+        </div>
+      </Reveal>
 
       <section aria-label="Platform availability">
         <Reveal>
@@ -202,8 +231,7 @@ export default function HomePage() {
             Peace in the puzzle
           </h2>
           <p className="text-text-secondary mb-8 max-w-2xl">
-            Premium, easy, habit-forming gospel-through-games — short sessions that leave room for Scripture and
-            reflection.
+            Play a short puzzle whenever you have a few quiet minutes.
           </p>
         </Reveal>
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">

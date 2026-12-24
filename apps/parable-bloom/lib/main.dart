@@ -45,7 +45,7 @@ const Duration _guestSessionBudget = Duration(seconds: 2);
 /// Build web with a specific environment:
 /// - flutter build web --dart-define=APP_ENV=prod
 /// - flutter build web --dart-define=APP_ENV=preview
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Hive is the offline source of truth and does not depend on the network.
@@ -214,6 +214,10 @@ Future<void> _seedScreenshotData(Box<dynamic> hiveBox) async {
     unlockedScriptureIds: {},
   );
 
+  // Keep store captures independent of the calendar and previous runs.
+  await hiveBox.put("appearancePack", "garden");
+  await hiveBox
+      .put("vineSkinByPack", {"garden": "trellis", "christmas": "trellis"});
   await hiveBox.put(GameProgressStorageKeys.progress, seededProgress.toJson());
   await hiveBox.put(GameProgressStorageKeys.cloudSyncEnabled, false);
   await hiveBox.put('openpanel_ignore', true);

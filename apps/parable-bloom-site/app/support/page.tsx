@@ -20,7 +20,12 @@ const faqs = [
   {
     question: 'How many levels are there?',
     answer:
-      'The garden currently includes 500+ main puzzles across 24 modules, plus 5 guided tutorial lessons that introduce tap-to-slide vine play.',
+      'The garden currently includes 504 offline puzzles across 24 modules, plus 5 guided tutorial lessons that introduce tap-to-slide vine play.',
+  },
+  {
+    question: 'How do I turn on the Christmas garden?',
+    answer:
+      'Open Settings → Appearance → Season and select Christmas. Automatic uses Christmas from December 1 through January 6. Choose Garden to keep the regular artwork all year.',
   },
   {
     question: 'Do I need an internet connection to play?',

@@ -1,10 +1,25 @@
-# Screenshot Planning Template
+# Store screenshots and website gallery
 
-_Use this template to storyboard the screenshots before handing off to a designer or generating the final assets._
+Updated 2026-12-23
 
-**Overall Theme/Style**: Light + dark pairs, unframed gameplay captures at 1080x2424. Captured via `task release:android:screenshots` (Flutter drive + `integration_test/app_screenshots_test.dart`). Output: 12 files in `apps/parable-bloom/android/fastlane/screenshots/en-US/` (6 scenes × 2 themes).
+## Rebuild from reviewed screenshots
 
----
+The full-resolution JPEGs in `apps/parable-bloom-site/public/screenshots/` supply the website and both Play listings. With Pillow and the macOS system fonts installed, run these commands from the repository root. Neither requires Flutter, Gradle or an emulator.
+
+```sh
+python3 scripts/make_feature_graphic.py --bundle
+python3 scripts/make_feature_graphic.py --christmas --bundle
+```
+
+The scripts write 1024 × 500 graphics to `apps/parable-bloom/assets/images/` and `play-garden.zip` and `play-christmas.zip` to `apps/parable-bloom/build/`. Each archive contains the English listing, one graphic and eight full-size JPEGs.
+
+## Google Play selection
+
+Both sets include daylight gameplay, home, level completion and the dark Journal. Garden adds both tutorials, dark home and dark completion. Christmas leads with Evergreen gameplay and Christmas home in both modes.
+
+## Refresh source captures
+
+On a separate Android development machine, use a dedicated emulator because screenshot mode seeds local progress and settings. Run `task release:android:screenshots` and review all 16 PNGs in `apps/parable-bloom/android/fastlane/screenshots/en-US/`. Check that each frame matches its name and has finished animating. Copy the reviewed PNGs into the same folder on the graphics machine. Run `python3 scripts/make_feature_graphic.py --site --device emulator_5554` to replace the JPEGs, substituting the source filename prefix. Inspect the gallery before rebuilding both bundles.
 
 ### Screenshot 1 (Search Result / Core Value) — Home
 
@@ -44,8 +59,6 @@ _The most important image, often the only one a user sees._
 - **Top/Bottom Caption**: "A gentle walkthrough for first-time gardeners."
 - **Notes**: Shows onboarding / ease of entry. Optional — drop if you need to stay under 8.
 
-### Screenshot 7 — [Framed/marketing version for featuring — future]
+### Christmas home and gameplay
 
-- **Visual Focus**: [Framed/marketing version for featuring — future]
-- **Top/Bottom Caption**: [e.g., "105 levels. Offline. No ads."]
-- **Notes**: [Optional `frameit` pass before production featuring]
+The four seasonal filenames end in `_christmas_light.png` or `_christmas_dark.png`. Check for the Christmas frame on home and pine needles, holly and gold arrowheads on the board.

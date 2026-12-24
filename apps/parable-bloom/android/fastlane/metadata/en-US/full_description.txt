@@ -1,17 +1,13 @@
-Find peace in puzzles. Parable Bloom is a Christ-centered arrow puzzle game where you guide directional vines off the grid in Snake-like movement — every segment follows as a queue, and clearing one vine can unblock the next.
+Find a quiet moment with Parable Bloom, a Christ-centered arrow puzzle. Follow the grain of a wooden vine to its arrowhead. Can you slide it out of the garden without crossing another vine?
 
 HOW TO PLAY
-• Tap a directional vine to slide it in its head direction
-• Body segments follow as a queue — plan your path
-• Clear every vine to bloom the level
-• Blocked vines animate back with scriptural encouragement — God's grace is endless, try again!
+• Tap a vine to send it in the direction of its arrow.
+• Watch the rest of the vine follow the path around each bend.
+• If a vine is blocked, it slides back. Try clearing a different path first.
+• Clear the board to see the garden bloom.
 
-FEATURES
-• 105 hand-crafted levels across 5 modules, unlocking the parables of Jesus
-• Grace system: 3 Grace per level (4 on Transcendent) — no harsh game-overs
-• Four difficulty tiers: Seedling, Nurturing, Flourishing, Transcendent
-• Adaptive light and dark watercolor garden themes
-• Scripture journal that unlocks as you progress
-• Offline-first: play anywhere, progress syncs when you are back online
-
-A moment of calm for your busy day — where logic meets devotional reflection.
+EXPLORE THE GARDEN
+• Learn with five guided lessons and play 504 puzzles offline across 24 modules.
+• Switch between daylight and moonlight. Try the ivory arrows of Illuminated Garden or the glow of Ethereal.
+• Choose Christmas in Settings to play with Evergreen vines, pine sprigs and holly berries. Automatic brings Christmas to the garden from December 1 through January 6.
+• Unlock Scripture as you play and return to your Journal for reading and reflection.

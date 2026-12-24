@@ -1,3 +1,5 @@
+import "package:flutter/foundation.dart";
+import "package:parable_bloom/features/appearance/application/appearance_providers.dart";
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +30,15 @@ void main() {
         suffix: 'dark',
         launchApp: false,
       );
+      for (final mode in [AppThemeMode.light, AppThemeMode.dark]) {
+        await _captureStoreListingScreenshots(
+          tester,
+          themeMode: mode,
+          suffix: "christmas_${mode.name}",
+          launchApp: false,
+          christmas: true,
+        );
+      }
     } finally {
       FlutterError.onError = originalOnError;
     }
@@ -44,17 +55,16 @@ void main() {
 ///   05_settings     — Settings screen showing the Theme toggle
 ///   06_tutorial     — Tutorial walkthrough screen
 ///
-/// Each scene is captured once per theme (light/dark), yielding 12 screenshots
-/// total — well within Play Store's 8-per-form-factor limit for the primary
-/// phone set (trim to the first 8 if needed: drop 06_tutorial).
+/// Christmas passes capture only the seasonal home and Evergreen board.
 Future<void> _captureStoreListingScreenshots(
   WidgetTester tester, {
   required AppThemeMode themeMode,
   required String suffix,
+  bool christmas = false,
   bool launchApp = true,
 }) async {
   if (launchApp) {
-    app.main();
+    await app.main();
     // Use bounded pumping instead of pumpAndSettle because Flame keeps ticking.
     await _pumpFor(tester, const Duration(seconds: 6));
   } else {
@@ -66,8 +76,20 @@ Future<void> _captureStoreListingScreenshots(
   expect(playButton, findsOneWidget);
 
   final rootContainer = ProviderScope.containerOf(tester.element(playButton));
+  if (christmas) {
+    await rootContainer
+        .read(appearanceSelectionProvider.notifier)
+        .setSelection("christmas");
+  } else if (themeMode == AppThemeMode.dark) {
+    await rootContainer
+        .read(vineSkinByPackProvider.notifier)
+        .setSkin("garden", "ethereal");
+  }
   await rootContainer.read(themeModeProvider.notifier).setThemeMode(themeMode);
   await _pumpFor(tester, const Duration(seconds: 1));
+
+  expect(rootContainer.read(resolvedAppearancePackProvider).id,
+      christmas ? "christmas" : "garden");
 
   // ── Scene 1: Home ──
   await _takeScreenshot(tester, '01_home_$suffix');
@@ -85,6 +107,8 @@ Future<void> _captureStoreListingScreenshots(
   await _prepareZoomedOutGameplayShot(tester);
   await _takeScreenshot(tester, '02_gameplay_$suffix');
 
+  if (christmas) return;
+
   // ── Scene 3: Win ──
   final gameScreen = find.byType(GameScreen);
   expect(gameScreen, findsOneWidget);
@@ -93,16 +117,23 @@ Future<void> _captureStoreListingScreenshots(
   _clearAllVines(gameContainer);
   gameContainer.read(levelCompleteProvider.notifier).setComplete(true);
 
-  // The win card waits for the pull-back (~1.2s) and a short breath.
-  await _pumpFor(tester, const Duration(milliseconds: 2200));
+  // Live frames can cost more than 100 ms. Poll for the card so a slow
+  // emulator cannot run through the whole read hold before the capture.
+  final clock = Stopwatch()..start();
+  while (find.text("Level Complete").evaluate().isEmpty &&
+      clock.elapsed < const Duration(seconds: 20)) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  await tester.pump(const Duration(milliseconds: 600));
   expect(find.text('Level Complete'), findsOneWidget);
   expect(find.byIcon(Icons.celebration), findsNothing);
   await _takeScreenshot(tester, '03_win_$suffix');
 
-  // The win overlay flow auto-returns to home.
+  // Allow the win sequence to finish before opening the journal.
   await _pumpFor(tester, const Duration(seconds: 5));
 
   // ── Scene 4: Journal ──
+  await _navigateToHome(tester);
   final journalButton = find.text('Journal');
   expect(journalButton, findsOneWidget);
 
@@ -139,6 +170,10 @@ Future<void> _captureStoreListingScreenshots(
 }
 
 Future<void> _takeScreenshot(WidgetTester tester, String name) async {
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(name);
+    return;
+  }
   // The Android fastlane lane watches logcat for this marker and saves
   // `adb exec-out screencap`. binding.takeScreenshot() hangs on the API 37
   // emulator after the surface is converted to an image.
@@ -150,11 +185,10 @@ Future<void> _takeScreenshot(WidgetTester tester, String name) async {
 }
 
 Future<void> _pumpFor(WidgetTester tester, Duration duration) async {
-  const step = Duration(milliseconds: 100);
-  final ticks = (duration.inMilliseconds / step.inMilliseconds).ceil();
-  for (var i = 0; i < ticks; i++) {
-    await tester.pump(step);
-  }
+  final clock = Stopwatch()..start();
+  do {
+    await tester.pump(const Duration(milliseconds: 100));
+  } while (clock.elapsed < duration);
 }
 
 void _clearAllVines(ProviderContainer container) {

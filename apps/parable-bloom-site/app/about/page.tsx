@@ -39,11 +39,9 @@ export default function AboutPage() {
         <h2 className="font-display text-text-primary mb-3 text-xl font-semibold">What you&apos;ll find</h2>
         <ul className="text-text-secondary list-disc space-y-2 pl-5">
           <li>
-            <strong className="text-text-primary">500+ puzzles</strong> across 24 modules, plus 5 guided lessons
+            <strong className="text-text-primary">504 offline puzzles</strong> across 24 modules, plus 5 guided lessons
           </li>
-          <li>
-            A parchment garden look in light and moonlit dark modes — forest primary, sage accents, serif brand titles
-          </li>
+          <li>Light and dark gardens with painted vine styles, including Christmas Evergreen</li>
           <li>Offline play, with optional cloud sync when you sign in</li>
           <li>Scripture translations: NET default, with WEB, BSB, and KJV available where licensing allows</li>
         </ul>

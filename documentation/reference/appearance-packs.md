@@ -113,7 +113,7 @@ A pack whose primary fails WCAG AA for large text (contrast below 3.0) against t
 
 An id this build does not contain resolves to garden. The choice is checked when the catalog or the setting changes. It does not tick at midnight while the process stays up.
 
-`SCREENSHOT_MODE` resolves to garden before the selection and the window. `task release:android:screenshots` stays on the garden art in December.
+`SCREENSHOT_MODE` seeds Garden and the default trellis skins in Hive. The store test switches to Ethereal for dark Garden gameplay, then explicitly selects Christmas for both brightness modes. This works year-round. See the [capture plan](../how-to/app-store-listings/templates/screenshot-plan.md).
 
 `GardenGame` swaps board plates without rebuilding the game. Vine motion and the solver are not part of a pack.
 
