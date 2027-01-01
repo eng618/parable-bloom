@@ -16,28 +16,28 @@
     "validate": "node ./scripts/validate.mjs"
   },
   "dependencies": {
-    "@gv-tech/design-tokens": "^2.31.1",
-    "@gv-tech/ui-core": "^2.31.1",
-    "@gv-tech/ui-web": "2.31.1",
-    "@openpanel/nextjs": "^1.5.4",
+    "@gv-tech/design-tokens": "^2.32.0",
+    "@gv-tech/ui-core": "^2.32.0",
+    "@gv-tech/ui-web": "2.32.0",
+    "@openpanel/nextjs": "^1.6.0",
     "@tailwindcss/postcss": "^4.3.5",
     "clsx": "^2.1.1",
-    "next": "16.5.0",
+    "next": "16.5.3",
     "next-themes": "^0.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@gv-tech/oxc-config": "^1.6.0",
-    "@types/node": "26.6.11",
-    "@types/react": "19.3.3",
+    "@gv-tech/oxc-config": "^1.6.2",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.3",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
-    "typescript": "^7.0.2"
+    "lint-staged": "^17.7.1",
+    "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0",
+    "typescript": "^7.1.2"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}": [
